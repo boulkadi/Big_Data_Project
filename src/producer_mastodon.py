@@ -21,7 +21,7 @@ def clean_html(text: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Level 4 : envoie des posts de la timeline publique Mastodon dans Kafka"
+        description="Level 4 : envoie des publications Mastodon sur l'emploi dans Kafka"
     )
     parser.add_argument("--instance", default="https://mastodon.social")
     parser.add_argument("--topic", default=config.KAFKA_TOPIC)
@@ -41,8 +41,10 @@ def main() -> None:
         value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
         key_serializer=lambda k: k.encode("utf-8") if k else None,
     )
-    url = f"{args.instance.rstrip('/')}/api/v1/timelines/public"
-    seen: set[str] = set()
+    # La timeline générale de mastodon.social exige une authentification.
+    url = f"{args.instance.rstrip('/')}/api/v1/timelines/tag/emploi"
+    params = {"limit": args.limit, "any[]": ["recrutement", "hiring", "techjobs"]}
+    last_id = 0
     sent = 0
 
     try:
@@ -50,7 +52,7 @@ def main() -> None:
             try:
                 response = requests.get(
                     url,
-                    params={"limit": args.limit},
+                    params=params,
                     timeout=15,
                     headers={"User-Agent": "job-offers-stream/1.0"},
                 )
@@ -64,11 +66,12 @@ def main() -> None:
                 time.sleep(args.delay)
                 continue
 
-            for post in posts:
-                post_id = post.get("id")
-                if post_id in seen:
+            # Mastodon renvoie les publications de la plus récente à la plus ancienne.
+            for post in reversed(posts):
+                post_id = int(post["id"])
+                if post_id <= last_id:
                     continue
-                seen.add(post_id)
+                last_id = post_id
                 text = clean_html(post.get("content", ""))
                 if len(text) < 20:
                     continue
@@ -80,10 +83,11 @@ def main() -> None:
                     "sent_at": post.get("created_at")
                     or datetime.now(timezone.utc).isoformat(),
                 }
-                producer.send(args.topic, key="mastodon", value=message)
+                producer.send(args.topic, key="mastodon", value=message).get(timeout=30)
                 sent += 1
                 print(f"[{sent:04d}] -> topic '{args.topic}' : {text[:90]}", flush=True)
-            producer.flush()
+            if last_id:
+                params["min_id"] = str(last_id)
             print(f"En attente de nouveaux posts ({args.delay}s)...", flush=True)
             time.sleep(args.delay)
     except KeyboardInterrupt:

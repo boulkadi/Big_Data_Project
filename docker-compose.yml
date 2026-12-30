@@ -141,7 +141,12 @@ services:
       - python
       - src/producer_mastodon.py
       - --filter
-      - data,cloud,devops,securite,cyber,emploi,recrutement
+      - >-
+        data engineer,data scientist,data analyst,ingénieur data,analyste de données,big data,
+        cloud engineer,cloud architect,ingénieur cloud,devops,site reliability,
+        cybersécurité,cybersecurity,security engineer,security analyst,analyste soc,ingénieur sécurité,
+        développeur,développeuse,developpeur,developer,software engineer,ingénieur logiciel,
+        backend,frontend,full stack,fullstack,mobile engineer
     depends_on:
       kafka-init:
         condition: service_completed_successfully

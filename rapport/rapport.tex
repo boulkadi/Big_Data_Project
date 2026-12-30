@@ -15,9 +15,11 @@
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{tikz}
+\usepackage{eso-pic}
 \usepackage{hyperref}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
 
+\definecolor{sectionblue}{HTML}{1A5276}
 \definecolor{bleu}{RGB}{20,70,130}
 \definecolor{bleuclair}{RGB}{235,242,252}
 \definecolor{vert}{RGB}{32,120,72}
@@ -29,8 +31,8 @@
   linkcolor=bleu,
   urlcolor=bleu,
   citecolor=bleu,
-  pdftitle={Rapport - Classification d'offres d'emploi en temps reel},
-  pdfauthor={Mini projet Big Data}
+  pdftitle={Classification automatique d'offres d'emploi en temps réel},
+  pdfauthor={ALILOU Reda, BOULKADI Abdessamad, GOURICHI Abdellah}
 }
 
 \captionsetup{font=small,labelfont=bf}
@@ -39,7 +41,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Mini projet Big Data -- Architecture temps réel Dockerisée}
+\fancyhead[L]{\small Big Data Avancées}
 \fancyhead[R]{\small Classification d'offres d'emploi}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -87,90 +89,89 @@
 % PAGE DE GARDE
 % ============================================================
 \begin{titlepage}
-  \centering
-  \vspace*{1.2cm}
-  {\color{bleu}\rule{\linewidth}{2.2pt}}\\[0.7cm]
-  {\Huge\bfseries Mini projet Big Data\par}
-  \vspace{0.6cm}
-  {\LARGE Classification automatique d'offres d'emploi en temps réel\par}
-  \vspace{0.4cm}
-  {\large Pipeline entièrement automatisé et conteneurisé sous Docker Compose\par}
-  \vspace{0.3cm}
-  {\normalsize\color{gris} Kafka (KRaft) $\rightarrow$ Spark Structured Streaming $\rightarrow$ MLlib $\rightarrow$ Elasticsearch $\rightarrow$ Kibana\par}
-  \vspace{0.7cm}
-  {\color{bleu}\rule{\linewidth}{2.2pt}}\\[1.3cm]
-
-  \resizebox{0.96\linewidth}{!}{%
-  \begin{tikzpicture}[
-    font=\small\bfseries,
-    b/.style={draw=bleu!70, thick, rounded corners=3pt, fill=bleuclair, minimum width=2.45cm, minimum height=1.05cm, align=center},
-    a/.style={-{Latex[length=2.5mm]}, thick, color=bleu}
-  ]
-    \node[b] (k) at (0,0) {Kafka\\{\normalfont\scriptsize KRaft 7.6}};
-    \node[b] (s) at (3.25,0) {Spark Streaming\\{\normalfont\scriptsize v3.5.1}};
-    \node[b] (m) at (6.65,0) {Spark MLlib\\{\normalfont\scriptsize TF-IDF + LR}};
-    \node[b] (e) at (9.95,0) {Elasticsearch\\{\normalfont\scriptsize v8.13}};
-    \node[b] (ki) at (13.15,0) {Kibana\\{\normalfont\scriptsize Auto-Dashboard}};
-    \draw[a] (k) -- (s);
-    \draw[a] (s) -- (m);
-    \draw[a] (m) -- (e);
-    \draw[a] (e) -- (ki);
-  \end{tikzpicture}%
-  }\\[1.3cm]
-
-  \begin{tabular}{ll}
-    \toprule
-    \textbf{Orchestration} & Docker \& Docker Compose (13 services automatisés) \\
-    \textbf{Ingestion} & Apache Kafka 7.6 (mode KRaft) \& Kafka UI \\
-    \textbf{Traitement} & Apache Spark Structured Streaming 3.5.1 (PySpark) \\
-    \textbf{Apprentissage} & Spark MLlib (TF-IDF + Régression logistique multinomiale) \\
-    \textbf{Stockage \& BI} & Elasticsearch 8.13 \& Kibana 8.13 (auto-provisionné) \\
-    \textbf{Langage / Runtime} & Python 3.11, OpenJDK 17 \\
-    \textbf{Date de réalisation} & 26 décembre 2026 \\
-    \bottomrule
-  \end{tabular}
-
+  \AddToShipoutPictureBG*{%
+    \AtPageLowerLeft{%
+      \includegraphics[width=\paperwidth,height=\paperheight]{captures/cover-background.png}%
+    }%
+  }
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west] at ([xshift=1.5cm,yshift=-1.5cm]current page.north west) {
+      \includegraphics[width=3.5cm]{captures/anrt-logo.png}
+    };
+    \node[anchor=north east] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {
+      \includegraphics[width=3.5cm]{captures/inpt-logo.png}
+    };
+    \draw[line width=2pt,color=blue!60]
+      ([xshift=1.5cm,yshift=-4.5cm]current page.north west) --
+      ([xshift=-1.5cm,yshift=-4.5cm]current page.north east);
+  \end{tikzpicture}
+  \vspace{3cm}
+  \begin{center}
+    \includegraphics[width=8cm]{captures/zlafa-logo.png}
+  \end{center}
+  \vspace{1cm}
+  \begin{center}
+    {\color{blue!70}\rule{12cm}{1pt}}\\[1cm]
+    {\Huge\bfseries\color{sectionblue}Classification automatique\\[0.15cm]
+    d'offres d'emploi en temps réel\par}
+    \vspace{0.5cm}
+    {\LARGE\bfseries Big Data Avancées}\\[1cm]
+    {\color{blue!70}\rule{12cm}{1pt}}
+  \end{center}
+  \vspace{1.5cm}
+  \begin{center}
+    \begin{minipage}[t]{0.47\textwidth}
+      \raggedright\large
+      \textbf{Réalisé par}\\[0.3cm]
+      ALILOU Reda\\[0.12cm]
+      BOULKADI Abdessamad\\[0.12cm]
+      GOURICHI Abdellah
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.38\textwidth}
+      \raggedright\large
+      \textbf{Encadré par}\\[0.3cm]
+      Mme~Nada SBIHI
+    \end{minipage}
+  \end{center}
   \vfill
-  {\small Compte rendu technique complet avec preuves d'exécution et captures d'écran réelles}
 \end{titlepage}
 
 \tableofcontents
-\listoffigures
 \newpage
 
-% ============================================================
-% 1. INTRODUCTION
-% ============================================================
-\section{Introduction et objectifs}
+\section{Introduction}
 
-Ce projet implémente une chaîne Big Data complète de bout en bout dédiée à la
-\textbf{classification automatique d'offres d'emploi en temps réel}. Les annonces
-sont publiées en continu dans un topic Apache Kafka, consommées par Apache Spark
-Structured Streaming, classées dans quatre domaines métiers
-(\textbf{Data}, \textbf{Developpement}, \textbf{Securite}, \textbf{Cloud}),
-indexées dans Elasticsearch puis visualisées en direct dans Kibana.
+Le 30 décembre 2026, à 19\,h\,17, une annonce pour un poste de
+\emph{Golang Engineering Manager} est parue sur Mastodon. Nous l'avons
+retrouvée dans Kibana avec deux horodatages. Mastodon indique
+\texttt{19:17:06.689} pour la publication et Spark a enregistré
+\texttt{19:17:24.184} pour le traitement du lot. Pour comprendre cet écart
+d'environ 17,5 secondes, nous avons examiné comment le producteur récupère
+les annonces et à quel moment Spark les lit dans Kafka.
 
-Le travail couvre quatre niveaux progressifs ainsi qu'une exigence transversale
-d'\textbf{automatisation complète via Docker} :
+Le producteur Mastodon peut rester plusieurs minutes sans trouver de
+nouvelle offre. Pour tester Spark Structured Streaming pendant ces
+intervalles, nous avons ajouté au même topic Kafka, \texttt{job-offers},
+un flux régulier d'annonces lues dans un fichier. Nous cherchons à classer
+ces annonces selon qu'elles concernent les données, le développement,
+la sécurité ou le cloud.
 
-\begin{enumerate}
-  \item \textbf{Niveau 1 -- Baseline par mots-clés} : consommation du flux Kafka par Spark Structured Streaming et classification par comptage d'expressions régulières (\texttt{stream\_keywords.py}).
-  \item \textbf{Niveau 2 -- Classification supervisée MLlib} : entraînement hors ligne d'un pipeline TF-IDF + régression logistique multinomiale (\texttt{train\_model.py}), puis inférence temps réel sur le flux Kafka (\texttt{stream\_ml.py}).
-  \item \textbf{Niveau 3 -- Persistance et visualisation} : indexation temps réel par micro-lots dans Elasticsearch (\texttt{stream\_to\_es.py}) et tableau de bord Kibana rafraîchi toutes les 5 secondes.
-  \item \textbf{Niveau 4 -- Source externe réelle} : connecteur d'ingestion vers l'API publique Mastodon (\texttt{producer\_mastodon.py}) avec nettoyage HTML et filtrage par mots-clés.
-  \item \textbf{Automatisation intégrale Docker} : lancement de l'intégralité de la stack (infrastructure, génération de données, entraînement du modèle, producteurs, jobs Spark, création de la Data View et du dashboard Kibana) par une unique commande \texttt{docker compose up -d --build}, sans aucune intervention manuelle.
-\end{enumerate}
+Nous avons essayé deux méthodes sur les mêmes messages. La première compte
+les mots-clés de chaque domaine. La seconde utilise un modèle de régression
+logistique entraîné avec Spark MLlib. Nous avons conservé les deux résultats
+dans les journaux des traitements pour les comparer. Seules les prédictions
+du modèle alimentent le tableau de bord Kibana.
 
-% ============================================================
-% 2. ARCHITECTURE GLOBALE & DOCKER
-% ============================================================
-\section{Architecture globale et orchestration Docker}
+\section{Architecture du projet}
 
-\subsection{Schéma d'architecture}
+\subsection{Lecture du topic par Spark}
 
-La figure~\ref{fig:architecture} présente l'ensemble des flux entre les sources de
-données, le broker Kafka, les trois jobs de streaming Spark, le modèle MLlib,
-Elasticsearch et Kibana.
+Les producteurs commencent à envoyer des annonces dès que Kafka est prêt,
+alors que l'entraînement du modèle peut encore être en cours. Kafka conserve
+ces messages. Quand Spark charge le modèle, il peut donc reprendre la
+lecture depuis le début du flux. Lors de notre essai, le traitement chargé
+de l'indexation a trouvé 86 messages dans son premier lot.
 
 \begin{figure}[H]
   \centering
@@ -189,11 +190,11 @@ Elasticsearch et Kibana.
     arr/.style={-{Latex[length=2.4mm]}, thick},
     lab/.style={font=\scriptsize, text=gris}
   ]
-    % Sources et producers
+    % Sources et producteurs
     \node[src] (file) at (0, 3.9) {Volume \texttt{app\_data}\\{\scriptsize \texttt{jobs.txt}}};
-    \node[src] (masto) at (0, 2.1) {API Mastodon\\{\scriptsize timeline publique}};
+    \node[src] (masto) at (0, 2.1) {API Mastodon\\{\scriptsize flux par hashtag}};
     \node[prod] (pfile) at (3.6, 3.9) {\texttt{producer.py}\\{\scriptsize \texttt{--loop} (0,5\,s)}};
-    \node[prod] (pmasto) at (3.6, 2.1) {\texttt{producer\_mastodon.py}\\{\scriptsize filtre mots-clés}};
+    \node[prod] (pmasto) at (3.6, 2.1) {\texttt{producer\_mastodon.py}\\{\scriptsize filtre par métier}};
 
     % Kafka
     \node[kafka, minimum width=3.6cm, minimum height=1.65cm] (kafka) at (7.3, 3.0)
@@ -205,16 +206,16 @@ Elasticsearch et Kibana.
     \node[spark] (toes) at (11.3, 1.3) {\texttt{stream\_to\_es.py}\\{\scriptsize Niveau 3}};
 
     % Sorties
-    \node[out] (con1) at (15.0, 4.7) {Logs console\\{\scriptsize micro-lots 3\,s}};
-    \node[out] (con2) at (15.0, 3.0) {Logs console\\{\scriptsize micro-lots 3\,s}};
+    \node[out] (con1) at (15.0, 4.7) {Console Spark\\{\scriptsize micro-lots 3\,s}};
+    \node[out] (con2) at (15.0, 3.0) {Console Spark\\{\scriptsize micro-lots 3\,s}};
     \node[es, minimum width=3.2cm] (elastic) at (15.0, 1.3) {Elasticsearch\\index \texttt{job-offers}\\{\scriptsize \texttt{:9200}}};
-    \node[kib, minimum width=3.2cm] (kibana) at (15.0, -0.7) {Kibana Dashboard\\{\scriptsize 8 panneaux, \texttt{:5601}}};
+    \node[kib, minimum width=3.2cm] (kibana) at (15.0, -0.7) {Tableau de bord\\{\scriptsize 8 panneaux, \texttt{:5601}}};
 
     % Préparation & Entraînement
     \node[init] (gen) at (0, -0.7) {\texttt{data-generator}\\{\scriptsize \texttt{train.csv}, \texttt{jobs.txt}}};
     \node[init] (train) at (3.6, -0.7) {\texttt{train-model}\\{\scriptsize Spark MLlib}};
     \node[spark] (model) at (7.3, -0.7) {PipelineModel\\{\scriptsize \texttt{app\_data/models/}}};
-    \node[init] (kinit) at (11.3, -0.7) {\texttt{kibana-init}\\{\scriptsize Data View + Dashboard}};
+    \node[init] (kinit) at (11.3, -0.7) {\texttt{kibana-init}\\{\scriptsize Configuration de Kibana}};
 
     % Flèches
     \draw[arr] (file) -- (pfile);
@@ -236,389 +237,493 @@ Elasticsearch et Kibana.
     \draw[arr, dashed] (kinit.east) -- (kibana.west);
   \end{tikzpicture}%
   }
-  \caption{Architecture globale du pipeline temps réel conteneurisé sous Docker Compose.}
+  \caption{Les trois traitements Spark lisent le même topic. Les flèches en pointillé indiquent les dépendances de configuration et de données.}
   \label{fig:architecture}
 \end{figure}
 
-\subsection{Image applicative (\texttt{Dockerfile})}
+Dans notre configuration, le serveur Kafka fonctionne en mode KRaft.
+Le topic possède une seule partition et un facteur de réplication de 1.
+Kafka attribue à chaque message un numéro de position dans la partition,
+l'\emph{offset}. Les trois traitements de la figure~\ref{fig:architecture}
+avancent indépendamment. Une annonce déjà lue par le traitement
+par mots-clés reste disponible pour les deux autres.
 
-Une image unique \texttt{bid-data-projet:latest} est partagée par tous les services
-Python/PySpark (producteurs, générateur de données, entraînement, jobs Spark et
-initialisation Kibana). Elle repose sur \texttt{python:3.11-slim-bookworm} et
-inclut :
-\begin{itemize}
-  \item \textbf{OpenJDK 17} (\texttt{openjdk-17-jre-headless}), \texttt{procps}, \texttt{curl} et les certificats CA ;
-  \item les bibliothèques Python : \texttt{pyspark==3.5.1}, \texttt{numpy>=1.26,<2} (requis par \texttt{pyspark.ml}), \texttt{elasticsearch==8.13.0}, \texttt{kafka-python>=2.0.2}, \texttt{requests}, \texttt{feedparser} ;
-  \item le \textbf{pré-téléchargement du connecteur Kafka-Spark} (\texttt{org.apache.spark:spark-sql-kafka-0-10\_2.12:3.5.1}) dans le cache Ivy (\texttt{/root/.ivy2}), réduisant le temps de résolution au démarrage à environ 0,5 seconde par conteneur.
-\end{itemize}
+Le module \texttt{common.py} crée une session Spark pour chaque traitement
+et configure la lecture du topic. Au premier lancement,
+\texttt{startingOffsets=earliest} demande à Spark de partir du plus ancien
+message disponible. Ensuite, chaque traitement retrouve sa position dans
+son propre répertoire de points de contrôle. Cette séparation permet, par
+exemple, de relancer l'indexation sans modifier la progression du traitement
+par mots-clés.
 
-\subsection{Services Docker Compose et automatisation}
+\subsection{Démarrage des conteneurs}
 
-Le fichier \texttt{docker-compose.yml} orchestre \textbf{13 services} reliés par des
-conditions de santé (\texttt{service\_healthy}) et de complétion
-(\texttt{service\_completed\_successfully}). Tous les services permanents utilisent
-\texttt{restart: unless-stopped}, ce qui garantit un redémarrage automatique dès que
-Docker Desktop est relancé.
+Nous avons exécuté le projet sur une seule machine avec Docker Compose.
+Les applications Python partagent l'image \texttt{bid-data-projet:latest},
+construite à partir de Python~3.11 sous Debian Bookworm. Elle contient
+OpenJDK~17, PySpark~3.5.1 et les clients Python de Kafka et d'Elasticsearch.
+La construction de l'image télécharge le connecteur Kafka de Spark dans
+le cache Ivy. Chaque application Spark s'exécute en mode \texttt{local[2]}
+avec 1\,Go de mémoire pour le pilote.
+
+Sur les treize conteneurs, quatre ont une tâche ponctuelle. La création du
+topic et la préparation des données peuvent avancer en parallèle. En revanche,
+l'entraînement dépend du fichier d'exemples et la configuration de Kibana
+dépend de la création de l'index.
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \begin{tabularx}{\textwidth}{>{\ttfamily}l l l X}
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}l l X@{}}
     \toprule
-    \normalfont\textbf{Conteneur} & \textbf{Politique} & \textbf{Port} & \textbf{Rôle et dépendances} \\
+    \normalfont\textbf{Conteneur} & \textbf{Port hôte} & \textbf{Fonction} \\
     \midrule
-    job-kafka & unless-stopped & 9092 & Broker Kafka KRaft (sans ZooKeeper) avec healthcheck. \\
-    job-kafka-init & no & -- & Crée le topic \texttt{job-offers} (\texttt{--if-not-exists}) après santé de Kafka. \\
-    job-kafka-ui & unless-stopped & 8080 & Interface web d'inspection des topics et messages Kafka. \\
-    job-elasticsearch & unless-stopped & 9200 & Moteur d'indexation single-node (\texttt{-Xms512m -Xmx512m}). \\
-    job-kibana & unless-stopped & 5601 & Interface analytique connectée à Elasticsearch. \\
-    job-data-generator & no & -- & Génère \texttt{train.csv} et \texttt{jobs.txt} dans le volume \texttt{app\_data}. \\
-    job-train-model & no & -- & Entraîne et sauvegarde le modèle MLlib après \texttt{data-generator}. \\
-    job-producer & unless-stopped & -- & Rejoue \texttt{jobs.txt} en boucle (0,5\,s) vers Kafka. \\
-    job-producer-mastodon & unless-stopped & -- & Interroge l'API publique Mastodon avec filtre de mots-clés. \\
-    job-stream-keywords & unless-stopped & -- & Niveau 1 : classification par mots-clés en streaming. \\
-    job-stream-ml & unless-stopped & -- & Niveau 2 : classification MLlib en streaming (après \texttt{train-model}). \\
-    job-stream-to-es & unless-stopped & -- & Niveau 3 : MLlib $\rightarrow$ Elasticsearch (après \texttt{train-model} et ES). \\
-    job-kibana-init & no & -- & Crée Data View, dashboard (8 panneaux) et \texttt{defaultRoute}. \\
+    job-kafka & 9092 & Conserve les messages du topic. \\
+    job-kafka-init & & Crée \texttt{job-offers} dès que Kafka répond. \\
+    job-kafka-ui & 8080 & Affiche le contenu de la partition et les offsets. \\
+    job-data-generator & & Écrit \texttt{train.csv} et \texttt{jobs.txt}. \\
+    job-train-model & & Entraîne le modèle et l'enregistre sur le volume partagé. \\
+    job-producer & & Envoie les lignes de \texttt{jobs.txt} à Kafka. \\
+    job-producer-mastodon & & Sélectionne les publications liées aux métiers recherchés. \\
+    job-stream-keywords & & Affiche le domaine obtenu par comptage des mots-clés. \\
+    job-stream-ml & & Affiche les prédictions du modèle. \\
+    job-stream-to-es & & Applique le modèle et indexe les résultats par lots. \\
+    job-elasticsearch & 9200 & Stocke les annonces classées et répond aux requêtes. \\
+    job-kibana & 5601 & Permet de consulter les annonces et le tableau de bord. \\
+    job-kibana-init & & Crée la vue de données et importe le tableau de bord. \\
     \bottomrule
   \end{tabularx}
-  \caption{Inventaire des 13 services orchestrés par \texttt{docker-compose.yml}.}
+  \caption{Rôle des conteneurs et ports accessibles depuis la machine hôte.}
 \end{table}
 
-Quatre volumes nommés assurent la persistance des données et des états entre les
-redémarrages : \texttt{kafka\_data} (messages et métadonnées KRaft),
-\texttt{es\_data} (index Elasticsearch), \texttt{app\_data} (CSV, \texttt{jobs.txt}
-et modèle MLlib) et \texttt{spark\_checkpoints} (offsets de streaming par job :
-\texttt{stream\_keywords}, \texttt{stream\_ml}, \texttt{stream\_es}).
+\shot[0.98]{01_docker_compose_ps.png}{Les quatre tâches d'initialisation se sont terminées avec le code 0. Les neuf autres services sont en cours d'exécution.}
 
-\shot[0.98]{01_docker_compose_ps.png}{État réel de la stack (\texttt{docker compose ps -a}) : tous les services d'initialisation sont terminés avec le code 0 (\texttt{Exited (0)}), Kafka et Elasticsearch sont \texttt{healthy}, et les producteurs/jobs Spark/UI sont actifs.}
+Les volumes \texttt{kafka\_data} et \texttt{es\_data} conservent respectivement
+les messages de Kafka et les index d'Elasticsearch. Les producteurs et les
+traitements Spark accèdent aux fichiers et au modèle par le volume
+\texttt{app\_data}. Le volume \texttt{spark\_checkpoints} contient les
+points de contrôle.
 
-% ============================================================
-% 3. COMPOSANTS & DONNÉES
-% ============================================================
-\section{Description des composants et format des données}
+\section{Préparation des annonces}
 
-\subsection{Organisation du code source}
+\subsection{Deux jeux de données issus des mêmes gabarits}
 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{>{\ttfamily}l X}
-    \toprule
-    \normalfont\textbf{Fichier} & \textbf{Responsabilité} \\
-    \midrule
-    src/config.py & Paramètres centralisés (variables d'environnement Docker, chemins, classes, dictionnaire de mots-clés). \\
-    src/common.py & Construction de la \texttt{SparkSession} (\texttt{local[2]}, 1\,Go driver) et lecture Kafka + désérialisation JSON. \\
-    src/generate\_data.py & Génération déterministe (\texttt{seed=42}) de \texttt{train.csv} (240 offres) et \texttt{jobs.txt} (48 offres). \\
-    src/train\_model.py & Entraînement, évaluation (accuracy, F1, matrice de confusion) et sauvegarde du \texttt{PipelineModel} MLlib. \\
-    src/producer.py & Producteur Kafka lisant \texttt{jobs.txt} ligne par ligne (mode \texttt{--loop}, pause 0,5\,s). \\
-    src/producer\_mastodon.py & Producteur Kafka interrogeant \texttt{/api/v1/timelines/public}, nettoyage HTML et déduplication. \\
-    src/stream\_keywords.py & Niveau 1 : classification par comptage de mots-clés, sortie console toutes les 3 secondes. \\
-    src/stream\_ml.py & Niveau 2 : inférence temps réel avec le modèle MLlib sauvegardé, sortie console. \\
-    src/stream\_to\_es.py & Niveau 3 : création de l'index Elasticsearch et indexation par \texttt{foreachBatch}. \\
-    src/init\_kibana.py & Provisioning idempotent de la Data View, des 8 panneaux du dashboard et de la route par défaut Kibana. \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Fichiers applicatifs du répertoire \texttt{src/}.}
-\end{table}
+Pour garder un débit régulier pendant les essais, nous avons préparé un
+fichier de 48 annonces. Pour l'entraînement, il nous fallait aussi connaître
+le domaine attendu de chaque exemple. Le script \texttt{generate\_data.py}
+produit les deux fichiers à partir d'un même ensemble de gabarits en français.
 
-\subsection{Génération des données d'entraînement et de flux}
+Pour chaque domaine, le script tire au sort un intitulé, une mission et
+une liste de technologies dans les gabarits correspondants. Il ajoute ensuite une entreprise, un lieu
+et un type de contrat. Certains termes se retrouvent dans plusieurs domaines.
+Une annonce de \emph{Data Engineer} peut ainsi mentionner Docker et AWS,
+deux termes que le dictionnaire associe au cloud.
 
-Le script \texttt{generate\_data.py} assemble des offres d'emploi réalistes en
-français à partir de gabarits spécifiques à chaque domaine (intitulé, mission,
-stack technique, entreprise, ville marocaine/française ou télétravail, type de
-contrat). Deux fichiers distincts sont produits à partir de graines différentes :
-\begin{itemize}
-  \item \texttt{/app/data/train.csv} (\texttt{seed=42}, 51\,891 octets) : \textbf{240 offres labellisées} équilibrées (60 par classe : \texttt{Cloud}, \texttt{Data}, \texttt{Developpement}, \texttt{Securite}).
-  \item \texttt{/app/data/jobs.txt} (\texttt{seed=43}, 9\,871 octets) : \textbf{48 offres non labellisées} rejouées en boucle par \texttt{producer.py}.
-\end{itemize}
+Le fichier \texttt{train.csv} contient 60 exemples par domaine, soit
+240 lignes de données avec les colonnes \texttt{text} et \texttt{label}.
+Nous avons utilisé la graine 42 pour ce tirage et la graine 43 pour
+\texttt{jobs.txt}. Ce deuxième fichier contient 12 annonces par domaine.
+Le script y écrit uniquement le texte, de sorte que Spark reçoit les
+annonces sans connaître leur étiquette.
 
-\shot[0.78]{02_generate_data.png}{Sortie du conteneur \texttt{job-data-generator} et contenu du volume partagé \texttt{/app/data}.}
+\shot[0.78]{02_generate_data.png}{Les deux fichiers produits dans \texttt{/app/data} et le répertoire qui accueille le modèle.}
 
-\subsection{Schémas des messages Kafka et des documents Elasticsearch}
+\subsection{Envoi des messages à Kafka}
 
-Chaque message publié dans le topic \texttt{job-offers} est un objet JSON encodé en
-UTF-8 contenant trois champs :
+Le script \texttt{producer.py} lit une ligne de \texttt{jobs.txt}, la publie
+dans Kafka et attend une demi-seconde avant de passer à la suivante. Avec
+l'option \texttt{--loop}, il attend deux secondes à la fin du fichier, puis
+reprend à la première ligne. Chaque nouvel envoi reçoit un horodatage,
+même si le texte a déjà circulé.
+
+Voici le début du premier message, avec le texte abrégé pour la lecture.
+
 \begin{lstlisting}
 {
-  "text": "Ingénieur Cloud chez Maroc Telecom à Toulouse...",
+  "text": "Responsable Sécurité SI chez Inwi à Tanger...",
   "source": "file",
-  "sent_at": "2026-12-26T20:17:51.711543+00:00"
+  "sent_at": "2026-12-30T19:10:09.772396+00:00"
 }
 \end{lstlisting}
 
-Après prédiction par Spark MLlib, \texttt{stream\_to\_es.py} enrichit chaque
-document avant son indexation dans Elasticsearch avec un mapping explicite :
+Le second producteur envoie ses publications au même format JSON, en UTF-8.
+Les deux producteurs reprennent la valeur de \texttt{source} comme clé Kafka.
+Le sens de \texttt{sent\_at} dépend de cette clé. Pour \texttt{file}, il
+s'agit de l'heure d'envoi à Kafka. Pour \texttt{mastodon}, le producteur
+conserve la date de publication fournie par le réseau social lorsqu'elle
+est disponible.
+
+\shot[0.95]{04_kafka_ui_topic.png}{Dans Kafka UI, les cinq premières lignes proviennent du fichier. Le message ouvert à l'offset 6 provient de Mastodon.}
+
+L'annonce affichée à l'offset 6 concerne un poste de \emph{Senior Software
+Engineer} dans l'équipe \emph{Agentic Search}. Sa date de publication est
+\texttt{17:23:05.110} UTC. Kafka l'a reçue à 19\,h\,10, au démarrage du producteur.
+Ce décalage s'explique par la première consultation de Mastodon, qui renvoie
+des publications déjà en ligne.
+
+\section{Classification des offres dans Spark}
+
+\subsection{Niveau 1. Comptage des mots-clés}
+
+Spark reçoit la valeur de chaque message sous forme d'octets. La fonction
+\texttt{read\_messages} de \texttt{common.py} la convertit en chaîne de
+caractères, extrait les trois champs du JSON avec \texttt{from\_json} et
+écarte les lignes dont le champ \texttt{text} est nul.
+
+Pour la première méthode, nous avons associé un vocabulaire à chaque domaine
+dans \texttt{config.py}. Le script \texttt{stream\_keywords.py} compte les
+occurrences de ces expressions dans le texte reçu, sans tenir compte des
+majuscules. Une offre qui mentionne \emph{Spark}, \emph{SQL} et \emph{Docker}
+une fois chacun obtient par exemple deux points en \texttt{Data} et un en
+\texttt{Cloud}, si aucun autre mot-clé ne correspond.
+
+Le score maximal détermine la classe. Si plusieurs domaines arrivent en tête
+avec le même score positif, le script retient le premier dans l'ordre
+\texttt{Data}, \texttt{Developpement}, \texttt{Securite}, \texttt{Cloud}.
+Quand aucun mot-clé ne correspond, il affiche \texttt{Inconnu}.
+
+\shot[0.7]{05_stream_keywords.png}{Premier micro-lot du traitement par mots-clés. Trois des six publications Mastodon visibles restent sans domaine.}
+
+Le poste de \emph{Backend Software Engineer} illustre la sensibilité de ces
+règles à l'orthographe. Le producteur Mastodon accepte le terme
+\texttt{backend}. Le dictionnaire de classification, lui, contient
+\texttt{back-end} avec un trait d'union. Cette différence suffit à empêcher
+la reconnaissance du mot. Le reste de l'annonce n'a donné aucun point à
+un domaine.
+
+Pour présenter les deux sorties Spark dans les mêmes colonnes, nous avons
+utilisé la fonction PowerShell \texttt{Show-JobBatch}. Elle conserve les
+70 premiers caractères du texte affiché après retrait des émojis. La colonne
+\texttt{Date} reprend \texttt{sent\_at}. Les classifieurs travaillent sur le
+texte reçu de Kafka avant cette mise en forme.
+
+\subsection{Niveau 2. Entraînement du modèle MLlib}
+
+Nous avons choisi une régression logistique multinomiale pour attribuer à
+chaque annonce l'un des quatre domaines. Le script \texttt{train\_model.py}
+utilise \texttt{randomSplit} avec les poids 0,8 et 0,2 et la graine 42.
+Le tirage a donné 205 annonces pour l'entraînement et 35 pour le test.
+
+Au premier essai, l'entraînement s'arrêtait parce que la régression
+attendait une cible numérique et lisait les noms de domaines dans
+\texttt{label}. Nous avons utilisé \texttt{StringIndexer} pour associer
+un numéro à chaque domaine, puis indiqué au classifieur
+\texttt{LogisticRegression} qu'il devait lire la colonne
+\texttt{label\_idx}.
+
+\texttt{Tokenizer} convertit le texte en minuscules et le découpe en mots.
+\texttt{StopWordsRemover} retire les mots vides du français.
+\texttt{HashingTF} associe chaque mot restant à une position dans un vecteur
+de 16\,384 composantes et y compte ses occurrences. La pondération IDF
+réduit le poids des termes communs à de nombreuses annonces. Avec
+\texttt{minDocFreq=2}, une composante présente dans un seul document
+d'entraînement reçoit un poids nul.
+
+La régression utilise ces vecteurs TF-IDF. Nous avons fixé le coefficient
+de régularisation à 0,05 et la limite à 100 itérations. En sortie,
+\texttt{IndexToString} convertit le numéro prédit en nom de domaine.
+Pour traiter un flux sans étiquette, nous avons retiré l'étape qui lit
+\texttt{label} avant de sauvegarder le modèle dans
+\texttt{/app/data/models/job\_classifier}.
+
+\shot[0.8]{03_train_model.png}{Répartition des exemples, résultats du test et sauvegarde du modèle par \texttt{job-train-model}.}
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabular}{>{\ttfamily}l >{\ttfamily}l p{0.56\textwidth}}
+  \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    \normalfont\textbf{Champ} & \normalfont\textbf{Type ES} & \textbf{Description} \\
+    & \multicolumn{4}{c}{Domaine prédit} \\
+    \cmidrule(l){2-5}
+    Domaine attendu & Cloud & Data & Developpement & Securite \\
     \midrule
-    text & text & Intitulé et description complète de l'offre (recherche plein texte). \\
-    domaine & keyword & Classe prédite par MLlib (\texttt{Data}, \texttt{Developpement}, \texttt{Securite}, \texttt{Cloud}). \\
-    source & keyword & Origine du message (\texttt{file}, \texttt{mastodon}, \texttt{demo-live}, etc.). \\
-    sent\_at & date & Horodatage d'émission du message (ISO 8601 UTC). \\
-    processed\_at & date & Horodatage d'indexation par Spark (utilisé pour l'histogramme Kibana). \\
-    batch\_id & long & Identifiant séquentiel du micro-lot Spark Structured Streaming. \\
+    Cloud         & 11 & 0 & 0 & 0 \\
+    Data          &  0 & 8 & 0 & 0 \\
+    Developpement &  0 & 0 & 8 & 0 \\
+    Securite      &  0 & 0 & 0 & 8 \\
     \bottomrule
   \end{tabular}
-  \caption{Mapping de l'index Elasticsearch \texttt{job-offers}.}
+  \caption{Matrice de confusion des 35 annonces réservées au test.}
 \end{table}
 
-% ============================================================
-% 4. CLASSIFICATION : NIVEAUX 1 & 2
-% ============================================================
-\section{Classification temps réel : niveaux 1 et 2}
+Les 35 prédictions correspondent aux étiquettes du fichier. L'exactitude
+et le score F1 pondéré valent tous deux 1,0000. Le générateur puise dans
+les mêmes listes d'intitulés et de missions pour les deux parties du
+fichier. Un intitulé vu pendant l'entraînement peut donc réapparaître
+dans le test avec une autre ville ou un autre employeur.
 
-\subsection{Niveau 1 : baseline par mots-clés (\texttt{stream\_keywords.py})}
+\subsection{Comparaison sur six annonces en anglais}
 
-La première approche attribue un score à chaque domaine en comptant le nombre
-d'occurrences des mots-clés définis dans \texttt{config.py} (via une expression
-régulière insensible à la casse avec délimiteurs de mot \texttt{\textbackslash b}).
-La classe ayant le score maximal est retenue ; si aucun mot-clé ne correspond,
-l'offre reçoit la classe \texttt{Inconnu}.
+Le script \texttt{stream\_ml.py} charge le modèle sauvegardé et l'applique
+aux annonces de Kafka. Pour retrouver la même publication dans les deux
+journaux, nous avons comparé le début du texte et l'heure de publication.
+Le numéro de lot seul ne suffit pas, car chaque traitement numérote ses
+propres lots.
 
-\shot[0.95]{05_stream_keywords.png}{Sortie temps réel de \texttt{job-stream-keywords} (micro-lots 498 et 499, intervalle de 3\,s).}
-
-\subsection{Niveau 2 : pipeline Spark MLlib (\texttt{train\_model.py} \& \texttt{stream\_ml.py})}
-
-Le classifieur supervisé est construit avec \texttt{pyspark.ml.Pipeline} selon
-l'enchaînement suivant (séparation train/test 80\,\% / 20\,\%, \texttt{seed=42}) :
-\begin{enumerate}
-  \item \texttt{StringIndexer} : convertit la colonne texte \texttt{label} en indice numérique \texttt{label\_idx}.
-  \item \texttt{Tokenizer} : découpe le texte en jetons en minuscules (\texttt{words}).
-  \item \texttt{StopWordsRemover} : supprime les mots vides français (\texttt{filtered}).
-  \item \texttt{HashingTF} : vectorise les termes sur $2^{14} = 16\,384$ dimensions (\texttt{tf}).
-  \item \texttt{IDF} (\texttt{minDocFreq=2}) : pondère les termes rares et discriminants (\texttt{features}).
-  \item \texttt{LogisticRegression} (\texttt{family="multinomial"}, \texttt{maxIter=100}, \texttt{regParam=0.05}, \texttt{labelCol="label\_idx"}).
-  \item \texttt{IndexToString} : reconvertit l'indice prédit en libellé lisible (\texttt{domaine}).
-\end{enumerate}
-
-Pour l'inférence en streaming, les étapes 2 à 7 (\texttt{model.stages[1:]}) sont
-exportées sous forme de \texttt{PipelineModel} dans
-\texttt{/app/data/models/job\_classifier}, car la colonne \texttt{label} n'existe
-pas sur les messages entrants.
-
-\shot[0.95]{03_train_model.png}{Résultat d'entraînement du modèle Spark MLlib (\texttt{job-train-model}).}
+\shot[0.75]{06_stream_ml.png}{Prédictions de MLlib pour les annonces du premier extrait.}
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabular}{lcccc}
+  \begin{tabularx}{\linewidth}{@{}Xll@{}}
     \toprule
-    \textbf{Classe réelle \textbackslash\ Prédite} & \textbf{Cloud} & \textbf{Data} & \textbf{Developpement} & \textbf{Securite} \\
+    \textbf{Poste} & \textbf{Mots-clés} & \textbf{MLlib} \\
     \midrule
-    \textbf{Cloud} & \textbf{11} & 0 & 0 & 0 \\
-    \textbf{Data} & 0 & \textbf{8} & 0 & 0 \\
-    \textbf{Developpement} & 0 & 0 & \textbf{8} & 0 \\
-    \textbf{Securite} & 0 & 0 & 0 & \textbf{8} \\
-    \bottomrule
-  \end{tabular}
-  \caption{Matrice de confusion sur le jeu de test (35 offres, Accuracy = 1,0000, F1 = 1,0000).}
-\end{table}
-
-\textbf{Analyse critique des métriques :} le score de 1,0000 sur le jeu de test
-s'explique par la nature synthétique des données d'entraînement (gabarits lexicaux
-nettement séparés par classe, effectif modeste de 35 exemples de test). Sur un
-corpus réel issu de plateformes d'emploi où les compétences se recoupent
-(ex.~un \emph{Data Engineer} utilisant Docker, AWS et Python), la précision
-attendue serait plus nuancée.
-
-\shot[0.95]{06_stream_ml.png}{Sortie temps réel de \texttt{job-stream-ml} (micro-lots 462 et 463) sur les mêmes messages Kafka que la figure précédente.}
-
-\subsection{Comparaison empirique Niveau 1 vs Niveau 2}
-
-En comparant les deux captures réelles (\texttt{Batch 498} de
-\texttt{stream\_keywords.py} et \texttt{Batch 462} de \texttt{stream\_ml.py}), on
-observe une erreur concrète de la méthode par mots-clés sur le message émis à
-\texttt{2026-12-26T20:48:22.702784+00:00} :
-
-\begin{quote}
-  \textit{« Ingénieur Logiciel chez Nova Solutions à Marrakech. Développer des services back-end et des bases de données relationnelles... »}
-\end{quote}
-
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabular}{lll}
-    \toprule
-    \textbf{Approche} & \textbf{Prédiction} & \textbf{Explication} \\
-    \midrule
-    Niveau 1 (\texttt{stream\_keywords.py}) & \textcolor{red!70!black}{\textbf{Data}} (erreur) & Collision lexicale sur le mot \textit{« données »} dans \textit{« bases de données »}. \\
-    Niveau 2 (\texttt{stream\_ml.py} -- MLlib) & \textcolor{vert}{\textbf{Developpement}} (correct) & Pondération TF-IDF + contexte global (\textit{ingénieur, logiciel, back-end}). \\
-    \bottomrule
-  \end{tabular}
-  \caption{Preuve comparative en direct sur un message ambigu du flux Kafka.}
-\end{table}
-
-% ============================================================
-% 5. KAFKA, ELASTICSEARCH & KIBANA (NIVEAU 3)
-% ============================================================
-\section{Ingestion Kafka, indexation Elasticsearch et Kibana (niveau 3)}
-
-\subsection{Inspection du flux Kafka via Kafka UI}
-
-Kafka fonctionne en mode \textbf{KRaft} (sans dépendance à ZooKeeper). Le topic
-\texttt{job-offers} reçoit en continu les messages produits par
-\texttt{job-producer}. Kafka UI (\texttt{http://localhost:8080}) permet d'inspecter
-le contenu brut JSON, les clés (\texttt{file}), les offsets et les partitions.
-
-\shot[0.95]{04_kafka_ui_topic.png}{Kafka UI : topic \texttt{job-offers} avec un message JSON déplié (\texttt{text}, \texttt{source}, \texttt{sent\_at}).}
-
-\subsection{Indexation par lots dans Elasticsearch}
-
-Le job \texttt{stream\_to\_es.py} consomme le topic Kafka avec le modèle MLlib et
-appelle \texttt{helpers.bulk()} dans une fonction \texttt{foreachBatch}. Le lot
-initial (\texttt{batch 0}) a rattrapé les 211 offres déjà présentes dans Kafka, puis
-chaque micro-lot de 3 secondes indexe entre 2 et 6 offres.
-
-\shot[0.80]{07_stream_to_es.png}{Logs de \texttt{job-stream-to-es} : micro-lots 423 à 447 indexés dans Elasticsearch avec répartition par domaine.}
-
-\shot[0.98]{08_elasticsearch_count.png}{Requêtes directes sur Elasticsearch : \texttt{\_count} confirme 2\,800 documents indexés et \texttt{\_search} affiche la structure des documents classés.}
-
-\subsection{Provisioning automatique et dashboard Kibana}
-
-Afin d'éviter toute configuration manuelle, le service \texttt{job-kibana-init}
-exécute \texttt{src/init\_kibana.py}. Il attend que Kibana soit à l'état
-\texttt{available} et que l'index \texttt{job-offers} existe, puis :
-\begin{enumerate}
-  \item crée/met à jour la \textbf{Data View \texttt{job-offers}} (\texttt{timeFieldName: processed\_at}) ;
-  \item importe via \texttt{/api/saved\_objects/\_import?overwrite=true} 9 objets sauvegardés (7 visualisations, 1 recherche sauvegardée, 1 dashboard) ;
-  \item configure \texttt{defaultRoute} vers \texttt{/app/dashboards\#/view/job-offers-dashboard}, afin que l'ouverture de \texttt{http://localhost:5601} affiche directement le tableau de bord.
-\end{enumerate}
-
-\shot[0.95]{11_kibana_init.png}{Logs de \texttt{job-kibana-init} : HTTP 200 sur la Data View, l'import des 9 objets sauvegardés et la configuration de la route par défaut.}
-
-\shot[0.95]{09_kibana_discover.png}{Kibana Discover : exploration de la Data View \texttt{job-offers} (6 champs mappés, 1\,184 documents sur les 15 dernières minutes).}
-
-Le dashboard \textbf{« Offres d'emploi — Temps réel »} s'actualise automatiquement
-toutes les \textbf{5 secondes} sur la fenêtre glissante \emph{Last 1 hour} et
-regroupe 8 panneaux :
-\begin{itemize}
-  \item \textbf{Ligne 1 (KPI)} : total d'offres indexées (2\,899 sur la capture), domaines couverts (4), sources actives (1) ;
-  \item \textbf{Ligne 2 (Répartitions)} : graphique en barres par \texttt{domaine} (\texttt{Data} 727, \texttt{Securite} 727, \texttt{Cloud} 725, \texttt{Developpement} 720) et anneau par \texttt{source} (\texttt{file} 100\,\%) ;
-  \item \textbf{Ligne 3 (Temporel)} : histogramme empilé par domaine sur \texttt{processed\_at} ;
-  \item \textbf{Ligne 4 (Détail)} : tableau croisé \emph{Domaine $\times$ Source} (total 2\,943 après rafraîchissement 5\,s) et vue tabulaire des dernières offres classées.
-\end{itemize}
-
-\shot[0.95]{10a_kibana_dashboard_top.png}{Kibana Dashboard (haut) : indicateurs clés, répartition par domaine et par source.}
-
-\shot[0.95]{10b_kibana_dashboard_bottom.png}{Kibana Dashboard (bas) : flux temporel empilé sur \texttt{processed\_at}, tableau croisé et dernières offres classées (mise à jour automatique toutes les 5\,s).}
-
-\noindent\textit{Note :} en environnement de démonstration locale, la sécurité
-Elasticsearch/Kibana est désactivée (\texttt{xpack.security.enabled=false}), ce qui
-explique la notification informative \emph{« Your data is not secure »} visible sur
-certaines captures Kibana.
-
-% ============================================================
-% 6. NIVEAU 4 & DIFFICULTÉS RENCONTRÉES
-% ============================================================
-\section{Niveau 4 (Mastodon) et retour d'expérience technique}
-
-\subsection{Connecteur API Mastodon (\texttt{producer\_mastodon.py})}
-
-Le service \texttt{job-producer-mastodon} interroge périodiquement la timeline
-publique d'une instance Mastodon (\texttt{/api/v1/timelines/public}), nettoie les
-balises HTML, déduplique les publications par identifiant, filtre selon les
-mots-clés \texttt{data, cloud, devops, securite, cyber, emploi, recrutement}, puis
-envoie les messages dans le même topic Kafka avec \texttt{source: "mastodon"}.
-
-\textbf{Constat lors des tests en direct :} l'instance par défaut
-\texttt{https://mastodon.social} a renvoyé une erreur HTTP \textbf{422} sur
-l'endpoint public non authentifié (\texttt{?limit=20}), ce qui explique que seule la
-source \texttt{file} soit présente dans le dashboard lors des captures. Le conteneur
-reste toutefois actif et résilient grâce à sa boucle de nouvelle tentative toutes
-les 10 secondes. Pour activer une seconde source réelle en production, il suffit de
-pointer \texttt{--instance} vers une instance ouverte autorisant la lecture
-publique ou de fournir un jeton d'API.
-
-\subsection{Problèmes rencontrés et correctifs apportés}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \begin{tabularx}{\textwidth}{p{0.28\textwidth} p{0.31\textwidth} X}
-    \toprule
-    \textbf{Problème observé} & \textbf{Cause racine} & \textbf{Correction appliquée} \\
-    \midrule
-    Dépendance manquante dans Docker & \texttt{pyspark.ml} importe \texttt{numpy}, absent du \texttt{Dockerfile}. & Ajout de \texttt{"numpy>=1.26,<2"} dans l'installation \texttt{pip} du \texttt{Dockerfile}. \\
-    Crash de \texttt{job-train-model} (\texttt{IllegalArgumentException}) & \texttt{LogisticRegression} cherchait la colonne texte \texttt{label} au lieu de \texttt{label\_idx}. & Ajout explicite de \texttt{labelCol="label\_idx"} et \texttt{featuresCol="features"} dans \texttt{src/train\_model.py}. \\
-    Redémarrage partiel de la stack & Absence de politique \texttt{restart} sur Kafka, Kafka UI, ES et Kibana. & Ajout de \texttt{restart: unless-stopped} sur les 4 services d'infrastructure. \\
-    Configuration manuelle de Kibana & Data View et graphiques non créés automatiquement au lancement. & Création de \texttt{src/init\_kibana.py} et du service \texttt{kibana-init} (import NDJSON + \texttt{defaultRoute}). \\
-    HTTP 422 sur \texttt{mastodon.social} & Restriction de l'endpoint public anonyme côté serveur Mastodon. & Documenté ; le producer gère l'erreur sans planter et reste configurable via \texttt{--instance}. \\
+    SaaS Onboarding Specialist & Developpement & Developpement \\
+    Senior Software Engineer (Agentic Search) & Developpement & Data \\
+    Senior Software Engineer (YDB Team) & Inconnu & Data \\
+    Mobile Engineer & Developpement & Developpement \\
+    Backend Software Engineer & Inconnu & Cloud \\
+    GTM Systems Engineer & Inconnu & Data \\
     \bottomrule
   \end{tabularx}
-  \caption{Synthèse des incidents résolus lors de la mise en production Docker.}
+  \caption{Résultats obtenus sur les six publications Mastodon du premier lot.}
 \end{table}
 
-% ============================================================
-% 7. UTILISATION & DÉMONSTRATION
-% ============================================================
-\section{Guide d'utilisation et scénario de démonstration}
+Pour l'annonce \emph{Agentic Search} de l'offset 6, le texte contient
+\emph{Web Rendering}. Le mot \emph{web} figure dans le dictionnaire du
+développement. Les règles donnent \texttt{Developpement}, tandis que MLlib
+prédit \texttt{Data}. Pour le poste de \emph{Backend Software Engineer},
+le modèle propose \texttt{Cloud}. À la lecture de l'intitulé, nous aurions
+plutôt classé cette offre en développement.
 
-\subsection{Lancement unique}
+Les deux méthodes donnent la même réponse pour deux des six annonces.
+Dans les trois cas où les règles renvoient \texttt{Inconnu}, MLlib attribue
+quand même une classe puisque son choix se limite aux quatre domaines.
+Sans étiquettes de référence pour ces publications, nous ne pouvons pas
+calculer de score comparable à celui du test en français.
 
-Une fois Docker Desktop démarré, l'intégralité du projet se lance avec une seule
-commande depuis la racine du dépôt :
+\section{Niveau 3. Indexation et consultation des résultats}
+
+\subsection{Écriture dans Elasticsearch}
+
+Le traitement \texttt{stream\_to\_es.py} lit directement le topic Kafka.
+Il charge le même modèle que \texttt{stream\_ml.py} et calcule lui-même
+les prédictions. Il continue donc à indexer les annonces même si l'on
+arrête la console de prédiction.
+
+Spark déclenche un micro-lot toutes les trois secondes. Pour chaque lot
+non vide, la fonction passée à \texttt{foreachBatch} rassemble les lignes
+sur le pilote avec \texttt{collect()}. Elle leur attribue une heure de
+traitement commune, puis appelle \texttt{helpers.bulk()} pour les envoyer
+à Elasticsearch. La taille d'un lot détermine donc la quantité de données
+que le pilote doit pouvoir garder en mémoire.
+
+Au premier démarrage, le script crée l'index \texttt{job-offers} avec
+les types suivants.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}l >{\ttfamily}l X@{}}
+    \toprule
+    \normalfont\textbf{Champ} & \normalfont\textbf{Type} & \textbf{Valeur enregistrée} \\
+    \midrule
+    text & text & Texte transmis par le producteur, accessible à la recherche plein texte. \\
+    source & keyword & Origine de l'annonce, \texttt{file} ou \texttt{mastodon}. \\
+    sent\_at & date & Heure d'envoi de la ligne ou de publication sur Mastodon, en UTC. \\
+    domaine & keyword & Classe prédite par le modèle MLlib. \\
+    processed\_at & date & Heure attribuée par le pilote avant l'envoi du lot. \\
+    batch\_id & long & Numéro du lot dans le traitement d'indexation. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Champs de l'index \texttt{job-offers}. Les trois premiers proviennent du message Kafka.}
+\end{table}
+
+\shot[1.0]{07_stream_to_es.png}{Répartition par domaine des documents écrits dans Elasticsearch pour les lots 407 à 424.}
+
+Une fois le retard initial rattrapé, la plupart des lots visibles dans le
+journal contiennent six annonces. On retrouve le rythme du fichier, avec
+environ deux envois par seconde. Les lots plus courts sont compatibles avec
+la pause de deux secondes entre deux lectures du fichier.
+
+\subsection{Vérification des messages indexés}
+
+Nous avons relu les 80 premiers messages de la partition, dont 74 provenaient
+du fichier et six de Mastodon. Dans les 100 premiers documents renvoyés par
+Elasticsearch, triés par heure de traitement, nous avons recherché le texte,
+la source et l'horodatage de chaque message. Le texte seul aurait posé un
+problème dès la deuxième lecture du fichier.
+
+Nous avons trouvé une correspondance par message dans cet échantillon.
+Le script d'indexation laisse Elasticsearch attribuer un identifiant
+à chaque document. Si Spark envoie une seconde fois un lot déjà écrit,
+Elasticsearch peut donc en conserver deux exemplaires.
+
+\shot[0.98]{08_elasticsearch_count.png}{La requête \texttt{\_count} renvoie 2\,503 documents. La recherche limitée à la source \texttt{mastodon} en trouve sept et affiche le premier.}
+
+\subsection{Les deux horodatages dans Kibana}
+
+Une fois Kibana disponible et l'index créé, \texttt{init\_kibana.py}
+configure la vue de données \texttt{job-offers}. Le script importe sept
+visualisations, une recherche enregistrée et le tableau de bord qui les
+réunit. Il définit ensuite ce tableau comme page d'accueil.
+
+\shot[0.95]{11_kibana_init.png}{Kibana confirme l'import des neuf objets. Les trois requêtes de configuration renvoient le code HTTP 200.}
+
+Dans Discover, nous avons appliqué le filtre KQL
+\texttt{source: "mastodon"} sur la dernière heure. Les six premières
+publications portent la même valeur de \texttt{processed\_at},
+\texttt{19:10:53.913}, alors que leurs heures de publication s'échelonnent de
+17\,h\,17 à 18\,h\,52. Kibana utilise \texttt{processed\_at} pour son
+filtre temporel. C'est pourquoi la recherche retrouve des annonces
+publiées plus d'une heure avant la consultation.
+
+\shot[0.98]{09_kibana_discover.png}{Dans Discover, six publications appartiennent au premier lot. La plus récente apparaît en haut du tableau à 19\,h\,17.}
+
+\subsection{Interprétation des compteurs}
+
+Après avoir retiré le filtre, nous avons relevé 3\,306 documents sur le
+tableau de bord. Le modèle en a classé 830 dans \texttt{Data}, 826 dans
+\texttt{Cloud} et 825 dans chacun des deux autres domaines. La légende du
+diagramme en anneau indique bien deux sources, même si la part de Mastodon
+est à peine visible.
+
+\shot[0.98]{10a_kibana_dashboard_top.png}{Les quatre domaines et les deux sources sur la fenêtre d'une heure. Le tableau de bord se rafraîchit toutes les cinq secondes.}
+
+Le flux a continué pendant les prises d'écran. Au moment de lire le tableau
+croisé, le compteur avait atteint 3\,463 documents. Le détail par source
+permet de reconstituer ce chiffre.
+
+\shot[0.98]{10b_kibana_dashboard_bottom.png}{Chaque domaine compte 864 messages issus du fichier. Les sept autres messages proviennent de Mastodon.}
+
+Les 3\,456 messages du fichier correspondent à 72 passages sur les mêmes
+48 lignes. Chaque passage ajoute 12 messages par domaine. Après 72 passages,
+on obtient donc $72 \times 12 = 864$ messages par domaine. Les sept
+publications Mastodon se répartissent entre \texttt{Data} (4),
+\texttt{Developpement} (2) et \texttt{Cloud} (1). La répartition presque uniforme des barres tient donc à la
+construction du fichier. Elle ne renseigne pas sur la demande de recrutement
+dans les quatre domaines.
+
+\section{Niveau 4. Lecture de publications sur Mastodon}
+
+\subsection{Choix du flux après une erreur HTTP 422}
+
+Lors de notre premier essai, le conteneur \texttt{job-producer-mastodon}
+restait actif, mais seul le fichier alimentait Kafka. Le journal indiquait
+une erreur HTTP 422 toutes les dix secondes. À chaque échec, le script
+attendait avant de répéter la même requête.
+
+Nous avons interrogé directement \texttt{/api/v1/timelines/public} sur
+\texttt{mastodon.social}. Le serveur demandait une authentification.
+Sur la même instance, la requête vers
+\texttt{/api/v1/timelines/tag/emploi} a renvoyé des publications avec
+le code HTTP 200, sans jeton. Nous avons donc retenu ce flux. Le paramètre
+\texttt{any[]} permet d'inclure aussi les publications qui portent
+\texttt{\#recrutement}, \texttt{\#hiring} ou \texttt{\#techjobs}.
+
+\subsection{Sélection et envoi des publications}
+
+À chaque consultation, \texttt{producer\_mastodon.py} demande jusqu'à
+20 publications et les parcourt de la plus ancienne à la plus récente.
+Après avoir retiré les balises HTML, le script décode les entités et
+réduit les espaces successifs à un seul. Il écarte les textes de moins de
+20 caractères.
+
+Un hashtag lié à l'emploi suffit pour faire entrer une publication dans le
+flux consulté. Nous avons ajouté un filtre sur le texte pour limiter les
+envois à Kafka. La liste d'expressions figure dans \texttt{docker-compose.yml}.
+Elle contient par exemple \emph{ingénieur cloud} et \emph{software engineer}.
+Une seule correspondance suffit, même si l'expression apparaît en dehors de
+l'intitulé du poste. Le producteur conserve au plus 500 caractères et attend
+la confirmation de Kafka avant d'inscrire l'envoi dans son journal.
+
+\shot[0.95]{12_mastodon_producer.png}{Les sept publications envoyées au topic \texttt{job-offers}. La dernière concerne un poste de \emph{Golang Engineering Manager}.}
+
+Après chaque lecture, le script garde en mémoire le dernier identifiant
+examiné. Dix secondes plus tard, il le transmet dans \texttt{min\_id} pour
+demander les publications suivantes. Un redémarrage du producteur efface
+ce repère et peut entraîner un nouvel envoi d'anciennes publications.
+
+La septième annonce est arrivée alors que le producteur fonctionnait déjà.
+Entre sa publication et l'horodatage du lot, il s'est écoulé
+17,495 secondes. Ce délai inclut notamment l'attente de la prochaine
+consultation de Mastodon et celle du traitement Spark. Nous n'avons pas
+mesuré séparément ces deux durées. Le pilote renseigne
+\texttt{processed\_at} avant l'écriture dans Elasticsearch, et l'affichage
+dans Kibana dépend encore du prochain rafraîchissement.
+
+\section{Reproduction de l'essai}
+
+\subsection{Lancement sur la machine locale}
+
+La première construction de l'image télécharge les bibliothèques Python
+et le connecteur Kafka. Pour NumPy, nous avons corrigé un écart entre les
+deux modes d'installation. Le fichier \texttt{pyproject.toml} demandait au
+moins la version 2.4.6 alors que le \texttt{Dockerfile} limitait le choix aux
+versions antérieures à 2. Les deux fichiers spécifient désormais
+\texttt{numpy>=1.26,<2}. La version installée dans l'image testée est la
+1.26.4, celle que fixe aussi \texttt{uv.lock}.
+
+Depuis le répertoire qui contient \texttt{docker-compose.yml}, une fois
+Docker Desktop démarré, on peut lancer les services puis vérifier leur état
+avec les commandes suivantes.
 
 \begin{lstlisting}[language=bash]
 docker compose up -d --build
 docker compose ps -a
 \end{lstlisting}
 
-Les interfaces sont ensuite immédiatement accessibles :
-\begin{itemize}
-  \item \textbf{Kibana Dashboard} : \url{http://localhost:5601} (redirection automatique)
-  \item \textbf{Kafka UI} : \url{http://localhost:8080}
-  \item \textbf{Elasticsearch} : \url{http://localhost:9200/job-offers/_count}
-\end{itemize}
+Le modèle doit être disponible avant que \texttt{stream-ml} et
+\texttt{stream-to-es} puissent démarrer. Pour vérifier que la préparation
+est terminée, on cherche le code de sortie 0 pour \texttt{data-generator},
+\texttt{train-model}, \texttt{kafka-init} et \texttt{kibana-init}. Les neuf
+services permanents utilisent la politique de redémarrage
+\texttt{unless-stopped}.
 
-\subsection{Commandes utiles pour la démonstration}
+Pour cet essai local, nous avons désactivé l'authentification
+d'Elasticsearch dans le fichier Compose avec le paramètre
+\texttt{xpack.security.enabled=false}.
+
+\newpage
+
+\subsection{Retrouver une annonce dans les différentes interfaces}
+
+Dans Kafka UI (\url{http://localhost:8080}), ouvrir l'onglet
+\emph{Messages} du topic \texttt{job-offers}. Choisir une annonce et relever
+la clé, les premiers mots du texte et la valeur de \texttt{sent\_at}.
+L'offset permet de revenir au message dans Kafka UI. Le traitement Spark
+ne recopie pas cet offset dans Elasticsearch.
+
+Les commandes ci-dessous affichent le bilan de l'entraînement, les envois
+du producteur Mastodon et les sorties des trois traitements Spark.
 
 \begin{lstlisting}[language=bash]
-# Afficher les métriques d'entraînement MLlib
 docker logs job-train-model
-
-# Suivre les prédictions temps réel (Niveau 1, Niveau 2, Niveau 3)
+docker logs job-producer-mastodon
 docker logs --tail 20 job-stream-keywords
 docker logs --tail 20 job-stream-ml
 docker logs --tail 15 job-stream-to-es
-
-# Injecter une offre personnalisée en direct dans Kafka (apparaît en ~5 s dans Kibana)
-docker exec job-producer python -c "import json, datetime; from kafka import KafkaProducer; p=KafkaProducer(bootstrap_servers='kafka:29092', value_serializer=lambda v: json.dumps(v).encode()); p.send('job-offers', {'text':'Ingenieur Cybersecurite SOC SIEM Splunk pentest a Casablanca','source':'demo-live','sent_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}); p.flush()"
-
-# Arrêter sans supprimer les données / Réinitialisation complète
-docker compose down
-docker compose down -v
 \end{lstlisting}
 
-L'injection d'une offre avec \texttt{source: "demo-live"} permet de démontrer en
-direct au jury le passage de \textbf{1 à 2 sources actives} dans le KPI Kibana,
-l'apparition de la nouvelle part dans le graphique en anneau et le classement
-automatique dans le domaine \texttt{Securite}.
+Les deux commandes de classification se limitent ici aux vingt dernières
+lignes. Pour retrouver les annonces du premier lot, retirer
+\texttt{--tail 20}. Comparer le texte et l'horodatage de l'annonce choisie
+avec ceux des deux journaux, puis relever les domaines attribués.
 
-% ============================================================
-% 8. CONCLUSION & PERSPECTIVES
-% ============================================================
-\section{Conclusion et perspectives}
+L'adresse \url{http://localhost:9200/job-offers/_count} donne le nombre
+de documents de l'index. Dans Kibana (\url{http://localhost:5601}), ouvrir
+Discover et sélectionner la vue \texttt{job-offers}. Régler la période
+sur l'heure de traitement et rechercher quelques mots de l'annonce.
+Le champ \texttt{domaine} doit correspondre à la prédiction de MLlib.
 
-Le projet réalise avec succès une architecture Big Data temps réel complète,
-reproductible et entièrement automatisée sous Docker Compose : de la génération et
-de l'ingestion des offres dans Kafka jusqu'à leur classification par Spark MLlib,
-leur stockage dans Elasticsearch et leur visualisation en direct dans Kibana. Les
-captures réelles démontrent le fonctionnement continu du pipeline (près de
-3\,000 offres traitées lors des tests) ainsi que la supériorité qualitative du
-modèle MLlib face à une simple approche par mots-clés sur un cas ambigu.
+Pour limiter la recherche aux publications du réseau social, utiliser
+\texttt{source: "mastodon"}. Si la période choisie ne contient que des
+messages du fichier, consulter les journaux du producteur Mastodon pour
+vérifier qu'il a envoyé des annonces, puis élargir la période dans Discover. Le nombre de résultats dépend des
+publications disponibles au moment de l'essai.
 
-Plusieurs pistes d'amélioration peuvent être envisagées :
-\begin{itemize}
-  \item \textbf{Données réelles annotées} : enrichir l'entraînement avec des offres issues d'API d'emploi ou de flux RSS pour évaluer la généralisation hors gabarits.
-  \item \textbf{Modèles NLP avancés} : tester des représentations sémantiques (Word2Vec, embeddings ou modèles de type CamemBERT) afin de mieux traiter les offres hybrides (ex.~MLOps, DevSecOps).
-  \item \textbf{Passage à l'échelle} : partitionner le topic Kafka et déployer Spark en mode cluster (master/workers) plutôt qu'en \texttt{local[2]}.
-  \item \textbf{Sécurité et observabilité} : activer TLS/RBAC sur Elasticsearch et Kibana, ajouter un endpoint d'authentification Mastodon et exporter les métriques Prometheus/Grafana.
-\end{itemize}
+La commande \texttt{docker compose down} arrête les services et conserve les
+volumes. Au lancement suivant, l'index peut donc encore contenir les
+documents de l'essai précédent.
+
+\section{Conclusion}
+
+Kafka a conservé les annonces reçues pendant l'entraînement du modèle.
+Spark a ainsi pu traiter les 86 premiers messages dès le lancement de
+l'indexation, puis suivre les nouveaux envois. Nous avons retrouvé les
+sept publications Mastodon dans Kibana. Leurs intitulés nous ont aussi
+permis de constater des erreurs de classement que les 35 offres du jeu
+de test en français n'avaient pas révélées.
 
 \end{document}
