@@ -1,0 +1,14 @@
+[project]
+name = "bid-data-projet"
+version = "0.1.0"
+description = "Mini projet Big Data : classification d'offres d'emploi en temps reel (Kafka + Spark Structured Streaming + MLlib + Elasticsearch/Kibana)"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "elasticsearch==8.13.0",
+    "feedparser",
+    "kafka-python>=2.0.2",
+    "numpy>=2.4.6",
+    "pyspark==3.5.1",
+    "requests",
+]

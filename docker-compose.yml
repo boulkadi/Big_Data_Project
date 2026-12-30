@@ -1,0 +1,200 @@
+x-app-base: &app-base
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: bid-data-projet:latest
+  environment:
+    PYTHONUNBUFFERED: "1"
+    KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    ES_HOST: http://elasticsearch:9200
+    SPARK_MASTER: local[2]
+    SPARK_DRIVER_MEMORY: 1g
+  volumes:
+    - app_data:/app/data
+    - spark_checkpoints:/app/checkpoints
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: job-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://kafka:29093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: job-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command:
+      - kafka-topics
+      - --bootstrap-server
+      - kafka:29092
+      - --create
+      - --if-not-exists
+      - --topic
+      - job-offers
+      - --partitions
+      - "1"
+      - --replication-factor
+      - "1"
+    restart: "no"
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: job-kafka-ui
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: job-elasticsearch
+    restart: unless-stopped
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.0
+    container_name: job-kibana
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  data-generator:
+    <<: *app-base
+    container_name: job-data-generator
+    command: ["python", "src/generate_data.py"]
+    restart: "no"
+
+  train-model:
+    <<: *app-base
+    container_name: job-train-model
+    command: ["python", "src/train_model.py"]
+    depends_on:
+      data-generator:
+        condition: service_completed_successfully
+    restart: "no"
+
+  producer:
+    <<: *app-base
+    container_name: job-producer
+    command: ["python", "src/producer.py", "--loop"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      data-generator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  producer-mastodon:
+    <<: *app-base
+    container_name: job-producer-mastodon
+    command:
+      - python
+      - src/producer_mastodon.py
+      - --filter
+      - data,cloud,devops,securite,cyber,emploi,recrutement
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  stream-keywords:
+    <<: *app-base
+    container_name: job-stream-keywords
+    command: ["python", "src/stream_keywords.py"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  stream-ml:
+    <<: *app-base
+    container_name: job-stream-ml
+    command: ["python", "src/stream_ml.py"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      train-model:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  stream-to-es:
+    <<: *app-base
+    container_name: job-stream-to-es
+    command: ["python", "src/stream_to_es.py"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      train-model:
+        condition: service_completed_successfully
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+  kibana-init:
+    <<: *app-base
+    container_name: job-kibana-init
+    depends_on:
+      kibana:
+        condition: service_started
+      elasticsearch:
+        condition: service_healthy
+      stream-to-es:
+        condition: service_started
+    command: ["python", "src/init_kibana.py"]
+    restart: "no"
+
+volumes:
+  kafka_data:
+  es_data:
+  app_data:
+  spark_checkpoints:

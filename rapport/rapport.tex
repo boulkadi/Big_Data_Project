@@ -1,0 +1,624 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+
+\definecolor{bleu}{RGB}{20,70,130}
+\definecolor{bleuclair}{RGB}{235,242,252}
+\definecolor{vert}{RGB}{32,120,72}
+\definecolor{gris}{RGB}{95,95,95}
+\definecolor{codebg}{RGB}{246,248,251}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bleu,
+  urlcolor=bleu,
+  citecolor=bleu,
+  pdftitle={Rapport - Classification d'offres d'emploi en temps reel},
+  pdfauthor={Mini projet Big Data}
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.38em}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Mini projet Big Data -- Architecture temps réel Dockerisée}
+\fancyhead[R]{\small Classification d'offres d'emploi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gris!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c{c}}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {À}{{\`A}}1
+    {×}{{$\times$}}1 {→}{{$\rightarrow$}}1
+}
+
+\newcommand{\shot}[3][0.96]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{captures/#2}{%
+      \fbox{\includegraphics[width=#1\linewidth]{captures/#2}}%
+    }{%
+      \fbox{\begin{minipage}[c][4.2cm][c]{0.86\linewidth}
+        \centering
+        \textcolor{gris}{\textbf{Capture manquante :}} \texttt{captures/#2}\\
+        \small\textit{#3}
+      \end{minipage}}%
+    }
+    \caption{#3}
+  \end{figure}
+}
+
+\begin{document}
+
+% ============================================================
+% PAGE DE GARDE
+% ============================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\color{bleu}\rule{\linewidth}{2.2pt}}\\[0.7cm]
+  {\Huge\bfseries Mini projet Big Data\par}
+  \vspace{0.6cm}
+  {\LARGE Classification automatique d'offres d'emploi en temps réel\par}
+  \vspace{0.4cm}
+  {\large Pipeline entièrement automatisé et conteneurisé sous Docker Compose\par}
+  \vspace{0.3cm}
+  {\normalsize\color{gris} Kafka (KRaft) $\rightarrow$ Spark Structured Streaming $\rightarrow$ MLlib $\rightarrow$ Elasticsearch $\rightarrow$ Kibana\par}
+  \vspace{0.7cm}
+  {\color{bleu}\rule{\linewidth}{2.2pt}}\\[1.3cm]
+
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small\bfseries,
+    b/.style={draw=bleu!70, thick, rounded corners=3pt, fill=bleuclair, minimum width=2.45cm, minimum height=1.05cm, align=center},
+    a/.style={-{Latex[length=2.5mm]}, thick, color=bleu}
+  ]
+    \node[b] (k) at (0,0) {Kafka\\{\normalfont\scriptsize KRaft 7.6}};
+    \node[b] (s) at (3.25,0) {Spark Streaming\\{\normalfont\scriptsize v3.5.1}};
+    \node[b] (m) at (6.65,0) {Spark MLlib\\{\normalfont\scriptsize TF-IDF + LR}};
+    \node[b] (e) at (9.95,0) {Elasticsearch\\{\normalfont\scriptsize v8.13}};
+    \node[b] (ki) at (13.15,0) {Kibana\\{\normalfont\scriptsize Auto-Dashboard}};
+    \draw[a] (k) -- (s);
+    \draw[a] (s) -- (m);
+    \draw[a] (m) -- (e);
+    \draw[a] (e) -- (ki);
+  \end{tikzpicture}%
+  }\\[1.3cm]
+
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Orchestration} & Docker \& Docker Compose (13 services automatisés) \\
+    \textbf{Ingestion} & Apache Kafka 7.6 (mode KRaft) \& Kafka UI \\
+    \textbf{Traitement} & Apache Spark Structured Streaming 3.5.1 (PySpark) \\
+    \textbf{Apprentissage} & Spark MLlib (TF-IDF + Régression logistique multinomiale) \\
+    \textbf{Stockage \& BI} & Elasticsearch 8.13 \& Kibana 8.13 (auto-provisionné) \\
+    \textbf{Langage / Runtime} & Python 3.11, OpenJDK 17 \\
+    \textbf{Date de réalisation} & 26 décembre 2026 \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small Compte rendu technique complet avec preuves d'exécution et captures d'écran réelles}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction et objectifs}
+
+Ce projet implémente une chaîne Big Data complète de bout en bout dédiée à la
+\textbf{classification automatique d'offres d'emploi en temps réel}. Les annonces
+sont publiées en continu dans un topic Apache Kafka, consommées par Apache Spark
+Structured Streaming, classées dans quatre domaines métiers
+(\textbf{Data}, \textbf{Developpement}, \textbf{Securite}, \textbf{Cloud}),
+indexées dans Elasticsearch puis visualisées en direct dans Kibana.
+
+Le travail couvre quatre niveaux progressifs ainsi qu'une exigence transversale
+d'\textbf{automatisation complète via Docker} :
+
+\begin{enumerate}
+  \item \textbf{Niveau 1 -- Baseline par mots-clés} : consommation du flux Kafka par Spark Structured Streaming et classification par comptage d'expressions régulières (\texttt{stream\_keywords.py}).
+  \item \textbf{Niveau 2 -- Classification supervisée MLlib} : entraînement hors ligne d'un pipeline TF-IDF + régression logistique multinomiale (\texttt{train\_model.py}), puis inférence temps réel sur le flux Kafka (\texttt{stream\_ml.py}).
+  \item \textbf{Niveau 3 -- Persistance et visualisation} : indexation temps réel par micro-lots dans Elasticsearch (\texttt{stream\_to\_es.py}) et tableau de bord Kibana rafraîchi toutes les 5 secondes.
+  \item \textbf{Niveau 4 -- Source externe réelle} : connecteur d'ingestion vers l'API publique Mastodon (\texttt{producer\_mastodon.py}) avec nettoyage HTML et filtrage par mots-clés.
+  \item \textbf{Automatisation intégrale Docker} : lancement de l'intégralité de la stack (infrastructure, génération de données, entraînement du modèle, producteurs, jobs Spark, création de la Data View et du dashboard Kibana) par une unique commande \texttt{docker compose up -d --build}, sans aucune intervention manuelle.
+\end{enumerate}
+
+% ============================================================
+% 2. ARCHITECTURE GLOBALE & DOCKER
+% ============================================================
+\section{Architecture globale et orchestration Docker}
+
+\subsection{Schéma d'architecture}
+
+La figure~\ref{fig:architecture} présente l'ensemble des flux entre les sources de
+données, le broker Kafka, les trois jobs de streaming Spark, le modèle MLlib,
+Elasticsearch et Kibana.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=2.5pt, align=center, minimum width=3.1cm, minimum height=1.1cm, inner sep=4pt},
+    src/.style={box, fill=blue!8},
+    prod/.style={box, fill=orange!15},
+    kafka/.style={box, fill=red!10},
+    spark/.style={box, fill=green!12},
+    es/.style={box, fill=yellow!18},
+    kib/.style={box, fill=violet!10},
+    out/.style={box, fill=gray!10},
+    init/.style={box, fill=teal!12, minimum height=0.85cm},
+    arr/.style={-{Latex[length=2.4mm]}, thick},
+    lab/.style={font=\scriptsize, text=gris}
+  ]
+    % Sources et producers
+    \node[src] (file) at (0, 3.9) {Volume \texttt{app\_data}\\{\scriptsize \texttt{jobs.txt}}};
+    \node[src] (masto) at (0, 2.1) {API Mastodon\\{\scriptsize timeline publique}};
+    \node[prod] (pfile) at (3.6, 3.9) {\texttt{producer.py}\\{\scriptsize \texttt{--loop} (0,5\,s)}};
+    \node[prod] (pmasto) at (3.6, 2.1) {\texttt{producer\_mastodon.py}\\{\scriptsize filtre mots-clés}};
+
+    % Kafka
+    \node[kafka, minimum width=3.6cm, minimum height=1.65cm] (kafka) at (7.3, 3.0)
+      {Kafka (KRaft)\\topic \texttt{job-offers}\\{\scriptsize Kafka UI : \texttt{:8080}}};
+
+    % Spark streaming
+    \node[spark] (kw) at (11.3, 4.7) {\texttt{stream\_keywords.py}\\{\scriptsize Niveau 1}};
+    \node[spark] (ml) at (11.3, 3.0) {\texttt{stream\_ml.py}\\{\scriptsize Niveau 2}};
+    \node[spark] (toes) at (11.3, 1.3) {\texttt{stream\_to\_es.py}\\{\scriptsize Niveau 3}};
+
+    % Sorties
+    \node[out] (con1) at (15.0, 4.7) {Logs console\\{\scriptsize micro-lots 3\,s}};
+    \node[out] (con2) at (15.0, 3.0) {Logs console\\{\scriptsize micro-lots 3\,s}};
+    \node[es, minimum width=3.2cm] (elastic) at (15.0, 1.3) {Elasticsearch\\index \texttt{job-offers}\\{\scriptsize \texttt{:9200}}};
+    \node[kib, minimum width=3.2cm] (kibana) at (15.0, -0.7) {Kibana Dashboard\\{\scriptsize 8 panneaux, \texttt{:5601}}};
+
+    % Préparation & Entraînement
+    \node[init] (gen) at (0, -0.7) {\texttt{data-generator}\\{\scriptsize \texttt{train.csv}, \texttt{jobs.txt}}};
+    \node[init] (train) at (3.6, -0.7) {\texttt{train-model}\\{\scriptsize Spark MLlib}};
+    \node[spark] (model) at (7.3, -0.7) {PipelineModel\\{\scriptsize \texttt{app\_data/models/}}};
+    \node[init] (kinit) at (11.3, -0.7) {\texttt{kibana-init}\\{\scriptsize Data View + Dashboard}};
+
+    % Flèches
+    \draw[arr] (file) -- (pfile);
+    \draw[arr] (masto) -- (pmasto);
+    \draw[arr] (pfile) -- (kafka);
+    \draw[arr] (pmasto) -- (kafka);
+    \draw[arr] (kafka) -- (kw);
+    \draw[arr] (kafka) -- (ml);
+    \draw[arr] (kafka) -- (toes);
+    \draw[arr] (kw) -- (con1);
+    \draw[arr] (ml) -- (con2);
+    \draw[arr] (toes) -- (elastic);
+    \draw[arr] (elastic) -- (kibana);
+    \draw[arr] (gen) -- (train);
+    \draw[arr] (train) -- (model);
+    \draw[arr, dashed] (gen.north) -- ++(0,0.4) -| (file.south);
+    \draw[arr, dashed] (model.north) -- ++(0,0.45) -| (ml.south west);
+    \draw[arr, dashed] (model.east) -- ++(0.35,0) |- (toes.west);
+    \draw[arr, dashed] (kinit.east) -- (kibana.west);
+  \end{tikzpicture}%
+  }
+  \caption{Architecture globale du pipeline temps réel conteneurisé sous Docker Compose.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Image applicative (\texttt{Dockerfile})}
+
+Une image unique \texttt{bid-data-projet:latest} est partagée par tous les services
+Python/PySpark (producteurs, générateur de données, entraînement, jobs Spark et
+initialisation Kibana). Elle repose sur \texttt{python:3.11-slim-bookworm} et
+inclut :
+\begin{itemize}
+  \item \textbf{OpenJDK 17} (\texttt{openjdk-17-jre-headless}), \texttt{procps}, \texttt{curl} et les certificats CA ;
+  \item les bibliothèques Python : \texttt{pyspark==3.5.1}, \texttt{numpy>=1.26,<2} (requis par \texttt{pyspark.ml}), \texttt{elasticsearch==8.13.0}, \texttt{kafka-python>=2.0.2}, \texttt{requests}, \texttt{feedparser} ;
+  \item le \textbf{pré-téléchargement du connecteur Kafka-Spark} (\texttt{org.apache.spark:spark-sql-kafka-0-10\_2.12:3.5.1}) dans le cache Ivy (\texttt{/root/.ivy2}), réduisant le temps de résolution au démarrage à environ 0,5 seconde par conteneur.
+\end{itemize}
+
+\subsection{Services Docker Compose et automatisation}
+
+Le fichier \texttt{docker-compose.yml} orchestre \textbf{13 services} reliés par des
+conditions de santé (\texttt{service\_healthy}) et de complétion
+(\texttt{service\_completed\_successfully}). Tous les services permanents utilisent
+\texttt{restart: unless-stopped}, ce qui garantit un redémarrage automatique dès que
+Docker Desktop est relancé.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l l l X}
+    \toprule
+    \normalfont\textbf{Conteneur} & \textbf{Politique} & \textbf{Port} & \textbf{Rôle et dépendances} \\
+    \midrule
+    job-kafka & unless-stopped & 9092 & Broker Kafka KRaft (sans ZooKeeper) avec healthcheck. \\
+    job-kafka-init & no & -- & Crée le topic \texttt{job-offers} (\texttt{--if-not-exists}) après santé de Kafka. \\
+    job-kafka-ui & unless-stopped & 8080 & Interface web d'inspection des topics et messages Kafka. \\
+    job-elasticsearch & unless-stopped & 9200 & Moteur d'indexation single-node (\texttt{-Xms512m -Xmx512m}). \\
+    job-kibana & unless-stopped & 5601 & Interface analytique connectée à Elasticsearch. \\
+    job-data-generator & no & -- & Génère \texttt{train.csv} et \texttt{jobs.txt} dans le volume \texttt{app\_data}. \\
+    job-train-model & no & -- & Entraîne et sauvegarde le modèle MLlib après \texttt{data-generator}. \\
+    job-producer & unless-stopped & -- & Rejoue \texttt{jobs.txt} en boucle (0,5\,s) vers Kafka. \\
+    job-producer-mastodon & unless-stopped & -- & Interroge l'API publique Mastodon avec filtre de mots-clés. \\
+    job-stream-keywords & unless-stopped & -- & Niveau 1 : classification par mots-clés en streaming. \\
+    job-stream-ml & unless-stopped & -- & Niveau 2 : classification MLlib en streaming (après \texttt{train-model}). \\
+    job-stream-to-es & unless-stopped & -- & Niveau 3 : MLlib $\rightarrow$ Elasticsearch (après \texttt{train-model} et ES). \\
+    job-kibana-init & no & -- & Crée Data View, dashboard (8 panneaux) et \texttt{defaultRoute}. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Inventaire des 13 services orchestrés par \texttt{docker-compose.yml}.}
+\end{table}
+
+Quatre volumes nommés assurent la persistance des données et des états entre les
+redémarrages : \texttt{kafka\_data} (messages et métadonnées KRaft),
+\texttt{es\_data} (index Elasticsearch), \texttt{app\_data} (CSV, \texttt{jobs.txt}
+et modèle MLlib) et \texttt{spark\_checkpoints} (offsets de streaming par job :
+\texttt{stream\_keywords}, \texttt{stream\_ml}, \texttt{stream\_es}).
+
+\shot[0.98]{01_docker_compose_ps.png}{État réel de la stack (\texttt{docker compose ps -a}) : tous les services d'initialisation sont terminés avec le code 0 (\texttt{Exited (0)}), Kafka et Elasticsearch sont \texttt{healthy}, et les producteurs/jobs Spark/UI sont actifs.}
+
+% ============================================================
+% 3. COMPOSANTS & DONNÉES
+% ============================================================
+\section{Description des composants et format des données}
+
+\subsection{Organisation du code source}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+    \toprule
+    \normalfont\textbf{Fichier} & \textbf{Responsabilité} \\
+    \midrule
+    src/config.py & Paramètres centralisés (variables d'environnement Docker, chemins, classes, dictionnaire de mots-clés). \\
+    src/common.py & Construction de la \texttt{SparkSession} (\texttt{local[2]}, 1\,Go driver) et lecture Kafka + désérialisation JSON. \\
+    src/generate\_data.py & Génération déterministe (\texttt{seed=42}) de \texttt{train.csv} (240 offres) et \texttt{jobs.txt} (48 offres). \\
+    src/train\_model.py & Entraînement, évaluation (accuracy, F1, matrice de confusion) et sauvegarde du \texttt{PipelineModel} MLlib. \\
+    src/producer.py & Producteur Kafka lisant \texttt{jobs.txt} ligne par ligne (mode \texttt{--loop}, pause 0,5\,s). \\
+    src/producer\_mastodon.py & Producteur Kafka interrogeant \texttt{/api/v1/timelines/public}, nettoyage HTML et déduplication. \\
+    src/stream\_keywords.py & Niveau 1 : classification par comptage de mots-clés, sortie console toutes les 3 secondes. \\
+    src/stream\_ml.py & Niveau 2 : inférence temps réel avec le modèle MLlib sauvegardé, sortie console. \\
+    src/stream\_to\_es.py & Niveau 3 : création de l'index Elasticsearch et indexation par \texttt{foreachBatch}. \\
+    src/init\_kibana.py & Provisioning idempotent de la Data View, des 8 panneaux du dashboard et de la route par défaut Kibana. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Fichiers applicatifs du répertoire \texttt{src/}.}
+\end{table}
+
+\subsection{Génération des données d'entraînement et de flux}
+
+Le script \texttt{generate\_data.py} assemble des offres d'emploi réalistes en
+français à partir de gabarits spécifiques à chaque domaine (intitulé, mission,
+stack technique, entreprise, ville marocaine/française ou télétravail, type de
+contrat). Deux fichiers distincts sont produits à partir de graines différentes :
+\begin{itemize}
+  \item \texttt{/app/data/train.csv} (\texttt{seed=42}, 51\,891 octets) : \textbf{240 offres labellisées} équilibrées (60 par classe : \texttt{Cloud}, \texttt{Data}, \texttt{Developpement}, \texttt{Securite}).
+  \item \texttt{/app/data/jobs.txt} (\texttt{seed=43}, 9\,871 octets) : \textbf{48 offres non labellisées} rejouées en boucle par \texttt{producer.py}.
+\end{itemize}
+
+\shot[0.78]{02_generate_data.png}{Sortie du conteneur \texttt{job-data-generator} et contenu du volume partagé \texttt{/app/data}.}
+
+\subsection{Schémas des messages Kafka et des documents Elasticsearch}
+
+Chaque message publié dans le topic \texttt{job-offers} est un objet JSON encodé en
+UTF-8 contenant trois champs :
+\begin{lstlisting}
+{
+  "text": "Ingénieur Cloud chez Maroc Telecom à Toulouse...",
+  "source": "file",
+  "sent_at": "2026-12-26T20:17:51.711543+00:00"
+}
+\end{lstlisting}
+
+Après prédiction par Spark MLlib, \texttt{stream\_to\_es.py} enrichit chaque
+document avant son indexation dans Elasticsearch avec un mapping explicite :
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{>{\ttfamily}l >{\ttfamily}l p{0.56\textwidth}}
+    \toprule
+    \normalfont\textbf{Champ} & \normalfont\textbf{Type ES} & \textbf{Description} \\
+    \midrule
+    text & text & Intitulé et description complète de l'offre (recherche plein texte). \\
+    domaine & keyword & Classe prédite par MLlib (\texttt{Data}, \texttt{Developpement}, \texttt{Securite}, \texttt{Cloud}). \\
+    source & keyword & Origine du message (\texttt{file}, \texttt{mastodon}, \texttt{demo-live}, etc.). \\
+    sent\_at & date & Horodatage d'émission du message (ISO 8601 UTC). \\
+    processed\_at & date & Horodatage d'indexation par Spark (utilisé pour l'histogramme Kibana). \\
+    batch\_id & long & Identifiant séquentiel du micro-lot Spark Structured Streaming. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mapping de l'index Elasticsearch \texttt{job-offers}.}
+\end{table}
+
+% ============================================================
+% 4. CLASSIFICATION : NIVEAUX 1 & 2
+% ============================================================
+\section{Classification temps réel : niveaux 1 et 2}
+
+\subsection{Niveau 1 : baseline par mots-clés (\texttt{stream\_keywords.py})}
+
+La première approche attribue un score à chaque domaine en comptant le nombre
+d'occurrences des mots-clés définis dans \texttt{config.py} (via une expression
+régulière insensible à la casse avec délimiteurs de mot \texttt{\textbackslash b}).
+La classe ayant le score maximal est retenue ; si aucun mot-clé ne correspond,
+l'offre reçoit la classe \texttt{Inconnu}.
+
+\shot[0.95]{05_stream_keywords.png}{Sortie temps réel de \texttt{job-stream-keywords} (micro-lots 498 et 499, intervalle de 3\,s).}
+
+\subsection{Niveau 2 : pipeline Spark MLlib (\texttt{train\_model.py} \& \texttt{stream\_ml.py})}
+
+Le classifieur supervisé est construit avec \texttt{pyspark.ml.Pipeline} selon
+l'enchaînement suivant (séparation train/test 80\,\% / 20\,\%, \texttt{seed=42}) :
+\begin{enumerate}
+  \item \texttt{StringIndexer} : convertit la colonne texte \texttt{label} en indice numérique \texttt{label\_idx}.
+  \item \texttt{Tokenizer} : découpe le texte en jetons en minuscules (\texttt{words}).
+  \item \texttt{StopWordsRemover} : supprime les mots vides français (\texttt{filtered}).
+  \item \texttt{HashingTF} : vectorise les termes sur $2^{14} = 16\,384$ dimensions (\texttt{tf}).
+  \item \texttt{IDF} (\texttt{minDocFreq=2}) : pondère les termes rares et discriminants (\texttt{features}).
+  \item \texttt{LogisticRegression} (\texttt{family="multinomial"}, \texttt{maxIter=100}, \texttt{regParam=0.05}, \texttt{labelCol="label\_idx"}).
+  \item \texttt{IndexToString} : reconvertit l'indice prédit en libellé lisible (\texttt{domaine}).
+\end{enumerate}
+
+Pour l'inférence en streaming, les étapes 2 à 7 (\texttt{model.stages[1:]}) sont
+exportées sous forme de \texttt{PipelineModel} dans
+\texttt{/app/data/models/job\_classifier}, car la colonne \texttt{label} n'existe
+pas sur les messages entrants.
+
+\shot[0.95]{03_train_model.png}{Résultat d'entraînement du modèle Spark MLlib (\texttt{job-train-model}).}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Classe réelle \textbackslash\ Prédite} & \textbf{Cloud} & \textbf{Data} & \textbf{Developpement} & \textbf{Securite} \\
+    \midrule
+    \textbf{Cloud} & \textbf{11} & 0 & 0 & 0 \\
+    \textbf{Data} & 0 & \textbf{8} & 0 & 0 \\
+    \textbf{Developpement} & 0 & 0 & \textbf{8} & 0 \\
+    \textbf{Securite} & 0 & 0 & 0 & \textbf{8} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Matrice de confusion sur le jeu de test (35 offres, Accuracy = 1,0000, F1 = 1,0000).}
+\end{table}
+
+\textbf{Analyse critique des métriques :} le score de 1,0000 sur le jeu de test
+s'explique par la nature synthétique des données d'entraînement (gabarits lexicaux
+nettement séparés par classe, effectif modeste de 35 exemples de test). Sur un
+corpus réel issu de plateformes d'emploi où les compétences se recoupent
+(ex.~un \emph{Data Engineer} utilisant Docker, AWS et Python), la précision
+attendue serait plus nuancée.
+
+\shot[0.95]{06_stream_ml.png}{Sortie temps réel de \texttt{job-stream-ml} (micro-lots 462 et 463) sur les mêmes messages Kafka que la figure précédente.}
+
+\subsection{Comparaison empirique Niveau 1 vs Niveau 2}
+
+En comparant les deux captures réelles (\texttt{Batch 498} de
+\texttt{stream\_keywords.py} et \texttt{Batch 462} de \texttt{stream\_ml.py}), on
+observe une erreur concrète de la méthode par mots-clés sur le message émis à
+\texttt{2026-12-26T20:48:22.702784+00:00} :
+
+\begin{quote}
+  \textit{« Ingénieur Logiciel chez Nova Solutions à Marrakech. Développer des services back-end et des bases de données relationnelles... »}
+\end{quote}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Approche} & \textbf{Prédiction} & \textbf{Explication} \\
+    \midrule
+    Niveau 1 (\texttt{stream\_keywords.py}) & \textcolor{red!70!black}{\textbf{Data}} (erreur) & Collision lexicale sur le mot \textit{« données »} dans \textit{« bases de données »}. \\
+    Niveau 2 (\texttt{stream\_ml.py} -- MLlib) & \textcolor{vert}{\textbf{Developpement}} (correct) & Pondération TF-IDF + contexte global (\textit{ingénieur, logiciel, back-end}). \\
+    \bottomrule
+  \end{tabular}
+  \caption{Preuve comparative en direct sur un message ambigu du flux Kafka.}
+\end{table}
+
+% ============================================================
+% 5. KAFKA, ELASTICSEARCH & KIBANA (NIVEAU 3)
+% ============================================================
+\section{Ingestion Kafka, indexation Elasticsearch et Kibana (niveau 3)}
+
+\subsection{Inspection du flux Kafka via Kafka UI}
+
+Kafka fonctionne en mode \textbf{KRaft} (sans dépendance à ZooKeeper). Le topic
+\texttt{job-offers} reçoit en continu les messages produits par
+\texttt{job-producer}. Kafka UI (\texttt{http://localhost:8080}) permet d'inspecter
+le contenu brut JSON, les clés (\texttt{file}), les offsets et les partitions.
+
+\shot[0.95]{04_kafka_ui_topic.png}{Kafka UI : topic \texttt{job-offers} avec un message JSON déplié (\texttt{text}, \texttt{source}, \texttt{sent\_at}).}
+
+\subsection{Indexation par lots dans Elasticsearch}
+
+Le job \texttt{stream\_to\_es.py} consomme le topic Kafka avec le modèle MLlib et
+appelle \texttt{helpers.bulk()} dans une fonction \texttt{foreachBatch}. Le lot
+initial (\texttt{batch 0}) a rattrapé les 211 offres déjà présentes dans Kafka, puis
+chaque micro-lot de 3 secondes indexe entre 2 et 6 offres.
+
+\shot[0.80]{07_stream_to_es.png}{Logs de \texttt{job-stream-to-es} : micro-lots 423 à 447 indexés dans Elasticsearch avec répartition par domaine.}
+
+\shot[0.98]{08_elasticsearch_count.png}{Requêtes directes sur Elasticsearch : \texttt{\_count} confirme 2\,800 documents indexés et \texttt{\_search} affiche la structure des documents classés.}
+
+\subsection{Provisioning automatique et dashboard Kibana}
+
+Afin d'éviter toute configuration manuelle, le service \texttt{job-kibana-init}
+exécute \texttt{src/init\_kibana.py}. Il attend que Kibana soit à l'état
+\texttt{available} et que l'index \texttt{job-offers} existe, puis :
+\begin{enumerate}
+  \item crée/met à jour la \textbf{Data View \texttt{job-offers}} (\texttt{timeFieldName: processed\_at}) ;
+  \item importe via \texttt{/api/saved\_objects/\_import?overwrite=true} 9 objets sauvegardés (7 visualisations, 1 recherche sauvegardée, 1 dashboard) ;
+  \item configure \texttt{defaultRoute} vers \texttt{/app/dashboards\#/view/job-offers-dashboard}, afin que l'ouverture de \texttt{http://localhost:5601} affiche directement le tableau de bord.
+\end{enumerate}
+
+\shot[0.95]{11_kibana_init.png}{Logs de \texttt{job-kibana-init} : HTTP 200 sur la Data View, l'import des 9 objets sauvegardés et la configuration de la route par défaut.}
+
+\shot[0.95]{09_kibana_discover.png}{Kibana Discover : exploration de la Data View \texttt{job-offers} (6 champs mappés, 1\,184 documents sur les 15 dernières minutes).}
+
+Le dashboard \textbf{« Offres d'emploi — Temps réel »} s'actualise automatiquement
+toutes les \textbf{5 secondes} sur la fenêtre glissante \emph{Last 1 hour} et
+regroupe 8 panneaux :
+\begin{itemize}
+  \item \textbf{Ligne 1 (KPI)} : total d'offres indexées (2\,899 sur la capture), domaines couverts (4), sources actives (1) ;
+  \item \textbf{Ligne 2 (Répartitions)} : graphique en barres par \texttt{domaine} (\texttt{Data} 727, \texttt{Securite} 727, \texttt{Cloud} 725, \texttt{Developpement} 720) et anneau par \texttt{source} (\texttt{file} 100\,\%) ;
+  \item \textbf{Ligne 3 (Temporel)} : histogramme empilé par domaine sur \texttt{processed\_at} ;
+  \item \textbf{Ligne 4 (Détail)} : tableau croisé \emph{Domaine $\times$ Source} (total 2\,943 après rafraîchissement 5\,s) et vue tabulaire des dernières offres classées.
+\end{itemize}
+
+\shot[0.95]{10a_kibana_dashboard_top.png}{Kibana Dashboard (haut) : indicateurs clés, répartition par domaine et par source.}
+
+\shot[0.95]{10b_kibana_dashboard_bottom.png}{Kibana Dashboard (bas) : flux temporel empilé sur \texttt{processed\_at}, tableau croisé et dernières offres classées (mise à jour automatique toutes les 5\,s).}
+
+\noindent\textit{Note :} en environnement de démonstration locale, la sécurité
+Elasticsearch/Kibana est désactivée (\texttt{xpack.security.enabled=false}), ce qui
+explique la notification informative \emph{« Your data is not secure »} visible sur
+certaines captures Kibana.
+
+% ============================================================
+% 6. NIVEAU 4 & DIFFICULTÉS RENCONTRÉES
+% ============================================================
+\section{Niveau 4 (Mastodon) et retour d'expérience technique}
+
+\subsection{Connecteur API Mastodon (\texttt{producer\_mastodon.py})}
+
+Le service \texttt{job-producer-mastodon} interroge périodiquement la timeline
+publique d'une instance Mastodon (\texttt{/api/v1/timelines/public}), nettoie les
+balises HTML, déduplique les publications par identifiant, filtre selon les
+mots-clés \texttt{data, cloud, devops, securite, cyber, emploi, recrutement}, puis
+envoie les messages dans le même topic Kafka avec \texttt{source: "mastodon"}.
+
+\textbf{Constat lors des tests en direct :} l'instance par défaut
+\texttt{https://mastodon.social} a renvoyé une erreur HTTP \textbf{422} sur
+l'endpoint public non authentifié (\texttt{?limit=20}), ce qui explique que seule la
+source \texttt{file} soit présente dans le dashboard lors des captures. Le conteneur
+reste toutefois actif et résilient grâce à sa boucle de nouvelle tentative toutes
+les 10 secondes. Pour activer une seconde source réelle en production, il suffit de
+pointer \texttt{--instance} vers une instance ouverte autorisant la lecture
+publique ou de fournir un jeton d'API.
+
+\subsection{Problèmes rencontrés et correctifs apportés}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{0.28\textwidth} p{0.31\textwidth} X}
+    \toprule
+    \textbf{Problème observé} & \textbf{Cause racine} & \textbf{Correction appliquée} \\
+    \midrule
+    Dépendance manquante dans Docker & \texttt{pyspark.ml} importe \texttt{numpy}, absent du \texttt{Dockerfile}. & Ajout de \texttt{"numpy>=1.26,<2"} dans l'installation \texttt{pip} du \texttt{Dockerfile}. \\
+    Crash de \texttt{job-train-model} (\texttt{IllegalArgumentException}) & \texttt{LogisticRegression} cherchait la colonne texte \texttt{label} au lieu de \texttt{label\_idx}. & Ajout explicite de \texttt{labelCol="label\_idx"} et \texttt{featuresCol="features"} dans \texttt{src/train\_model.py}. \\
+    Redémarrage partiel de la stack & Absence de politique \texttt{restart} sur Kafka, Kafka UI, ES et Kibana. & Ajout de \texttt{restart: unless-stopped} sur les 4 services d'infrastructure. \\
+    Configuration manuelle de Kibana & Data View et graphiques non créés automatiquement au lancement. & Création de \texttt{src/init\_kibana.py} et du service \texttt{kibana-init} (import NDJSON + \texttt{defaultRoute}). \\
+    HTTP 422 sur \texttt{mastodon.social} & Restriction de l'endpoint public anonyme côté serveur Mastodon. & Documenté ; le producer gère l'erreur sans planter et reste configurable via \texttt{--instance}. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Synthèse des incidents résolus lors de la mise en production Docker.}
+\end{table}
+
+% ============================================================
+% 7. UTILISATION & DÉMONSTRATION
+% ============================================================
+\section{Guide d'utilisation et scénario de démonstration}
+
+\subsection{Lancement unique}
+
+Une fois Docker Desktop démarré, l'intégralité du projet se lance avec une seule
+commande depuis la racine du dépôt :
+
+\begin{lstlisting}[language=bash]
+docker compose up -d --build
+docker compose ps -a
+\end{lstlisting}
+
+Les interfaces sont ensuite immédiatement accessibles :
+\begin{itemize}
+  \item \textbf{Kibana Dashboard} : \url{http://localhost:5601} (redirection automatique)
+  \item \textbf{Kafka UI} : \url{http://localhost:8080}
+  \item \textbf{Elasticsearch} : \url{http://localhost:9200/job-offers/_count}
+\end{itemize}
+
+\subsection{Commandes utiles pour la démonstration}
+
+\begin{lstlisting}[language=bash]
+# Afficher les métriques d'entraînement MLlib
+docker logs job-train-model
+
+# Suivre les prédictions temps réel (Niveau 1, Niveau 2, Niveau 3)
+docker logs --tail 20 job-stream-keywords
+docker logs --tail 20 job-stream-ml
+docker logs --tail 15 job-stream-to-es
+
+# Injecter une offre personnalisée en direct dans Kafka (apparaît en ~5 s dans Kibana)
+docker exec job-producer python -c "import json, datetime; from kafka import KafkaProducer; p=KafkaProducer(bootstrap_servers='kafka:29092', value_serializer=lambda v: json.dumps(v).encode()); p.send('job-offers', {'text':'Ingenieur Cybersecurite SOC SIEM Splunk pentest a Casablanca','source':'demo-live','sent_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}); p.flush()"
+
+# Arrêter sans supprimer les données / Réinitialisation complète
+docker compose down
+docker compose down -v
+\end{lstlisting}
+
+L'injection d'une offre avec \texttt{source: "demo-live"} permet de démontrer en
+direct au jury le passage de \textbf{1 à 2 sources actives} dans le KPI Kibana,
+l'apparition de la nouvelle part dans le graphique en anneau et le classement
+automatique dans le domaine \texttt{Securite}.
+
+% ============================================================
+% 8. CONCLUSION & PERSPECTIVES
+% ============================================================
+\section{Conclusion et perspectives}
+
+Le projet réalise avec succès une architecture Big Data temps réel complète,
+reproductible et entièrement automatisée sous Docker Compose : de la génération et
+de l'ingestion des offres dans Kafka jusqu'à leur classification par Spark MLlib,
+leur stockage dans Elasticsearch et leur visualisation en direct dans Kibana. Les
+captures réelles démontrent le fonctionnement continu du pipeline (près de
+3\,000 offres traitées lors des tests) ainsi que la supériorité qualitative du
+modèle MLlib face à une simple approche par mots-clés sur un cas ambigu.
+
+Plusieurs pistes d'amélioration peuvent être envisagées :
+\begin{itemize}
+  \item \textbf{Données réelles annotées} : enrichir l'entraînement avec des offres issues d'API d'emploi ou de flux RSS pour évaluer la généralisation hors gabarits.
+  \item \textbf{Modèles NLP avancés} : tester des représentations sémantiques (Word2Vec, embeddings ou modèles de type CamemBERT) afin de mieux traiter les offres hybrides (ex.~MLOps, DevSecOps).
+  \item \textbf{Passage à l'échelle} : partitionner le topic Kafka et déployer Spark en mode cluster (master/workers) plutôt qu'en \texttt{local[2]}.
+  \item \textbf{Sécurité et observabilité} : activer TLS/RBAC sur Elasticsearch et Kibana, ajouter un endpoint d'authentification Mastodon et exporter les métriques Prometheus/Grafana.
+\end{itemize}
+
+\end{document}
